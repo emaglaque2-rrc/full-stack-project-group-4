@@ -29,7 +29,7 @@ const createUser = async (newUser: Omit<User, 'userId'>): Promise<User> => {
 const updateUser = async (updateUser: User): Promise<User | undefined> => {
     const index = users.findIndex(user => user.userId === updateUser.userId);
     
-    if (index !== -1) {
+    if (index === -1) {
         return undefined;
     }
     users[index] = updateUser;

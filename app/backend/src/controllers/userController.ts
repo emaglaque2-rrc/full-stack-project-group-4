@@ -108,6 +108,8 @@ const deleteRental = async (req: Request, res: Response): Promise<void> => {
         }
 
         res.status(200).json(user);
+        message: "Rental deleted successfully."
+        user: user
     } catch (error) {
         res.status(500).json({ message: "Error deleting rental." });
     }

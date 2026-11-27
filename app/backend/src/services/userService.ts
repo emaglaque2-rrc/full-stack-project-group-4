@@ -37,7 +37,7 @@ const updateUser = async (updatedUser: User): Promise<User | undefined> => {
     );
 
     if (existingUser) {
-        throw new Error("This email exists");   
+        throw new Error("Another user already uses this email");   
     }
 
     return await userRepository.updateUser(updatedUser);
