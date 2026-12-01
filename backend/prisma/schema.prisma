@@ -14,12 +14,12 @@ datasource db {
 
 
 model Review {
-  id            Int 
+  id            Int @id
   title         String
   author        String
   product       String
   body          String
-  rating        Number
+  rating        Int
   datePosted    String
   dateUpdated   String?
 }
