@@ -167,3 +167,49 @@ remain when the container stops. Start it again with `docker compose up -d`.
 
 Each developer's data is independent. The team will share Prisma models,
 migrations, and seed code through Git.
+
+## Prisma Setup — Sprint 4
+
+After installing dependencies with `npm ci`, start PostgreSQL from
+the repository root:
+
+```bash
+docker compose up -d
+```
+
+### Configure the Backend Environment
+
+Create `apps/backend/.env` locally with these variables:
+
+- `PORT`: the Express server port.
+- `FRONTEND_URL`: the frontend origin allowed by CORS.
+- `DATABASE_URL`: the PostgreSQL connection string for your local database.
+
+Use your local database configuration to supply the values. The shared
+Docker configuration exposes PostgreSQL on host port (secret :D)
+
+The `.env` file is ignored by Git and must remain uncommitted.
+
+### Validate the Schema and Generate Prisma Client
+
+From the repository root:
+
+```bash
+cd apps/backend
+npx prisma validate --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
+cd ../..
+```
+
+The generated client is stored in `apps/backend/generated/prisma`
+and is ignored by Git. Generate it during initial setup and regenerate
+it after Prisma schema changes.
+
+Client generation creates application code; database migrations are
+handled separately.
+
+### Shared Prisma Client
+
+Backend database access uses the client exported from
+`apps/backend/src/db/prisma.ts`. Import this shared instance rather
+than creating a separate client for each resource.
