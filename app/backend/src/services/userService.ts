@@ -1,58 +1,61 @@
-import userRepository from '../repositories/userRepository';
+import { userRepository } from '../repositories/userRepository';
 import type { User } from '../types/users';
 
-//Get all users
-const getAllUsers = async (): Promise<User[]> => {
-    return userRepository.getAllUsers();
-}
-
-//Get user by id
-const getUserById = async (userId: number): Promise<User | undefined> => {
-    return userRepository.getUserById(userId);
-}
-
-//Add new user
-const createUser = async (newUser: Omit<User, "userId">): Promise<User> => {
+// Validating that the user email does not exist before creating one
+async function validateUserEmail(
+    userEmail: string,
+    userId?: number
+): Promise<void> {
     const users = await userRepository.getAllUsers();
 
     const existingUser = users.find(
-        user => user.userEmail === newUser.userEmail
+        user =>
+            user.userEmail === userEmail &&
+            user.userId !== userId
     );
 
     if (existingUser) {
         throw new Error("A user with this email already exists.");
     }
+}
 
-    return await userRepository.createUser(newUser);
-};
+export const userService = {
 
-//Update user by id
-const updateUser = async (updatedUser: User): Promise<User | undefined> => {
-    const users = await userRepository.getAllUsers();
+    // Get all users
+    async getAllUsers(): Promise<User[]> {
+        return await userRepository.getAllUsers();
+    },
 
-    const existingUser = users.find(
-        user =>
-            user.userEmail === updatedUser.userEmail &&
-            user.userId !== updatedUser.userId
-    );
+    // Get user by ID
+    async getUserById(userId: number): Promise<User | null> {
+        return await userRepository.getById(userId);
+    },
 
-    if (existingUser) {
-        throw new Error("Another user already uses this email");   
+    // Create a new user
+    async createUser(newUser: Omit<User, "userId">): Promise<User> {
+        await validateUserEmail(newUser.userEmail);
+
+        return userRepository.add(newUser);
+    },
+
+    // Update user by ID
+    async updateUser(updatedUser: User): Promise<User | null> {
+        await validateUserEmail(
+            updatedUser.userEmail,
+            updatedUser.userId
+        );
+
+        return userRepository.update(
+            updatedUser.userId,
+            updatedUser
+        );
+    },
+
+    // Delete a specific rental
+    async deleteRental(
+        userId: number,
+        rentalId: number
+    ): Promise<boolean> {
+        return userRepository.deleteRental(userId, rentalId);
     }
-
-    return await userRepository.updateUser(updatedUser);
 };
-  
-
-//Delete user by id 
-const deleteRental = async (userId: number, rentalId: number): Promise<User | undefined> => {   
-    return userRepository.deleteRental(userId, rentalId);
-}
-
-export default {
-    getAllUsers,
-    getUserById,
-    createUser,
-    updateUser,
-    deleteRental
-}
