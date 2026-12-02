@@ -3,7 +3,6 @@ import type { Request, Response, NextFunction } from "express";
 
 // Validate rental information
 const rentalSchema = z.object({
-    rentalId: z.number().int().positive(),
     equipmentId: z.number().int().positive(),
     dateRented: z.string().date(),
     dateReturned: z.string().date().nullable(),
