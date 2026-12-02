@@ -75,3 +75,50 @@ The project will have ***3*** main components:
 | UserInventory Addition Component | Zalak |
 | Individual Component Styling | Edraque, Zalak, Seth |
 | Project README | Edraque |
+
+## Local Development — Sprint 4
+
+The frontend and backend are TypeScript applications managed as npm
+workspaces. Run the following commands from the repository root.
+
+### Install dependencies
+
+```bash
+npm ci
+```
+
+Both applications use the root `package-lock.json`.
+
+### Run both applications
+
+```bash
+npm run dev
+```
+
+- Frontend: http://localhost:5173
+- Backend users endpoint: http://localhost:3000/api/user
+
+Press Ctrl+C to stop both applications.
+
+### Run an application separately
+
+```bash
+npm run dev -w @rrr/frontend
+npm run dev -w @rrr/backend
+```
+
+Run each command in its own terminal when starting both separately.
+
+### Build the frontend
+
+```bash
+npm run build -w @rrr/frontend
+```
+
+This checks the frontend TypeScript projects and generates the production
+files in `apps/frontend/dist/`.
+
+### Current data storage
+
+The applications currently use temporary data. Database integration and
+persistence will be completed in subsequent Sprint 4 requirements.
