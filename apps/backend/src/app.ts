@@ -6,7 +6,7 @@ import userRoutes from "./routes/userRoutes";
 
 const app = express();
 
-const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+const frontendUrl = process.env.FRONTEND_URL;
 
 if (!frontendUrl) {
   throw new Error("FRONTEND_URL is required");
