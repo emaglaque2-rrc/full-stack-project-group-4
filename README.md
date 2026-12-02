@@ -122,3 +122,47 @@ files in `apps/frontend/dist/`.
 
 The applications currently use temporary data. Database integration and
 persistence will be completed in subsequent Sprint 4 requirements.
+
+## Development Database — Sprint 4
+
+Each developer runs a separate local PostgreSQL database using the
+shared root `docker-compose.yml`. Docker Desktop must be running.
+
+### Start PostgreSQL
+
+From the repository root:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+### Verify the database
+
+```bash
+docker compose exec database psql -U user -d user_database -c "SELECT current_database(), current_user;"
+```
+
+Expected result: database `user_database`, user `user`.
+
+### Local connection details
+
+- Host: `localhost`
+- Port: `5432`
+- Database: `user_database`
+- Username: `user`
+- Password: `password`
+
+These credentials are for local development.
+
+### Stop PostgreSQL
+
+```bash
+docker compose stop
+```
+
+Database files are stored in the named `postgres_data` volume and
+remain when the container stops. Start it again with `docker compose up -d`.
+
+Each developer's data is independent. The team will share Prisma models,
+migrations, and seed code through Git.
