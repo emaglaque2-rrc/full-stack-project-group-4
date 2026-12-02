@@ -3,8 +3,8 @@
 export interface Rental {
     rentalId: number;
     equipmentId:number;
-    dateRented: string;
-    dateReturned: string | null;
+    dateRented: Date;
+    dateReturned: Date | null;
     status: string;
 }
 
@@ -12,7 +12,7 @@ export interface Rental {
 export interface User {
     userId: number;
     firstName: string;
-    lastName?: string;
+    lastName: string | null;
     userEmail: string;
     rentals: Rental[];
 }
