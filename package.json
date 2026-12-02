@@ -1,0 +1,27 @@
+{
+  "name": "red-river-rentals",
+  "version": "1.0.0",
+  "description": "Seth Boyer, Zalak Punjani, Edraque Maglaque",
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @rrr/frontend\" \"npm run dev -w @rrr/backend\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emaglaque2-rrc/full-stack-project-group-4.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/emaglaque2-rrc/full-stack-project-group-4/issues"
+  },
+  "homepage": "https://github.com/emaglaque2-rrc/full-stack-project-group-4#readme",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
