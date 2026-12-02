@@ -1,5 +1,5 @@
 import { prisma } from '../db/prisma';
-import type { User, Rental } from '../types/users';
+import type { User, UserInput } from '../types/users';
 
 export const userRepository = {
     // Get all users
@@ -25,7 +25,7 @@ export const userRepository = {
     },
 
     // Create a new user
-    add(input: Omit<User, 'userId'>): Promise<User> {
+    add(input: UserInput): Promise<User> {
         return prisma.user.create({
             data: {
                 firstName: input.firstName,
@@ -34,8 +34,8 @@ export const userRepository = {
                 rentals: {
                     create: input.rentals.map(rental => ({
                         equipmentId: rental.equipmentId,
-                        dateRented: rental.dateRented,
-                        dateReturned: rental.dateReturned,
+                        dateRented: new Date(rental.dateRented),
+                        dateReturned: rental.dateReturned ? new Date(rental.dateReturned) : null,
                         status: rental.status 
                     }))
                 }

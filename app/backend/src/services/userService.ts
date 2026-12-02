@@ -1,5 +1,5 @@
 import { userRepository } from '../repositories/userRepository';
-import type { User } from '../types/users';
+import type { User, UserInput } from '../types/users';
 
 // Validating that the user email does not exist before creating one
 async function validateUserEmail(
@@ -32,7 +32,7 @@ export const userService = {
     },
 
     // Create a new user
-    async createUser(newUser: Omit<User, "userId">): Promise<User> {
+    async createUser(newUser: UserInput): Promise<User> {
         await validateUserEmail(newUser.userEmail);
 
         return userRepository.add(newUser);
