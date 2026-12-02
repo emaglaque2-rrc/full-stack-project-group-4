@@ -213,3 +213,30 @@ handled separately.
 Backend database access uses the client exported from
 `apps/backend/src/db/prisma.ts`. Import this shared instance rather
 than creating a separate client for each resource.
+
+## CORS Configuration — Sprint 4
+
+The backend uses Express's `cors` middleware. The allowed frontend origin
+is read from `FRONTEND_URL` in the developer's local backend `.env` file.
+
+The value must match the frontend's protocol, hostname, and port.
+The backend reports a startup error if `FRONTEND_URL` is missing.
+
+Browsers can read backend responses from the configured frontend origin.
+Other browser origins are not granted access to read those responses.
+
+CORS is enforced by browsers. It does not authenticate requests or prevent
+tools such as curl and Postman from calling the API.
+
+The middleware is registered before the API routes and handles preflight
+`OPTIONS` requests.
+
+### Verification
+
+The following response-header checks passed:
+
+- The configured frontend origin received a matching
+  `Access-Control-Allow-Origin` header.
+- A different origin received no matching origin permission.
+- A preflight request for a JSON `PUT` returned `204 No Content`,
+  with `PUT` and `Content-Type` permitted.
