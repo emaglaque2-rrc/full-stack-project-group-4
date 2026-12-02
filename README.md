@@ -148,12 +148,13 @@ Expected result: database `user_database`, user `user`.
 ### Local connection details
 
 - Host: `localhost`
-- Port: `5432`
+- Port: `5433`
 - Database: `user_database`
 - Username: `user`
 - Password: `password`
 
-These credentials are for local development.
+These credentials are for local development. Docker maps host port 5433 to PostgreSQL's internal port 5432.
+This avoids a conflict with a locally installed PostgreSQL server.
 
 ### Stop PostgreSQL
 
