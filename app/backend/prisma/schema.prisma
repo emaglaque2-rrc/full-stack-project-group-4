@@ -29,4 +29,5 @@ model Rental {
 
   userId       Int
   user         User      @relation(fields: [userId], references: [userId])
+  
 }
