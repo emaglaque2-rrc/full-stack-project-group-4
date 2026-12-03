@@ -11,3 +11,14 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Equipment {
+  id            Int @id @default(autoincrement())
+  name          String
+  category      String
+  description   String
+  quantity      Int
+  condition     String
+  location      String
+  picture       String
+}
