@@ -6,6 +6,7 @@
     "module": "esnext",
     "types": ["vite/client"],
     "allowArbitraryExtensions": true,
+    "noUncheckedSideEffectImports": false,
     "skipLibCheck": true,
 
     /* Bundler mode */
@@ -19,8 +20,8 @@
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
+    
   },
-  "include": ["frontend/src"]
+  "include": ["src"]
 }
