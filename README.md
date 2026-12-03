@@ -214,6 +214,27 @@ Backend database access uses the client exported from
 `apps/backend/src/db/prisma.ts`. Import this shared instance rather
 than creating a separate client for each resource.
 
+### Apply Development Migrations
+
+From `apps/backend`:
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
+### Reset Development Equipment Data
+
+From `apps/backend`:
+
+```bash
+npx prisma db seed
+```
+
+This replaces the Equipment table's contents with the records in
+`prisma/data/equipment.json`. Run it when intentionally restoring
+development fixtures. Normal application startup does not run the seed.
+
 ## CORS Configuration — Sprint 4
 
 The backend uses Express's `cors` middleware. The allowed frontend origin
