@@ -6,4 +6,7 @@ export const equipmentService = {
         return equipmentRepository.getAll();
     },
 
+    async getById(id: number): Promise<EquipmentRecord | null> {
+        return equipmentRepository.getById(id);
+    },
 };
