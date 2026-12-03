@@ -8,5 +8,9 @@ export const equipmentRepository = {
         });
     },
 
-
+    async getById(id: number): Promise<EquipmentRecord | null> {
+        return prisma.equipment.findUnique({
+            where: { id },
+        });
+    },
 };
