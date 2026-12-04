@@ -15,7 +15,17 @@ const createEquipmentSchema = z.object({
     quantity: z.number({ error: "Quantity must be a number." })
         .int("Quantity must be a whole number.")
         .nonnegative("Quantity must be zero or greater.")
-        .max(2147483647, "Quantity is too large."),
+        .max(2147483647, "Quantity is too large."
+    ),
+
+    condition: z.string().trim().min(1, "Condition is required.").regex(
+        /^[A-Za-z\s]+$/,
+        "Condition must contain only letters and spaces."
+    ),
+
+    location: z.string().trim().min(1, "Location is required."),
+
+    picture: z.string().trim().min(1, "Picture filename is required.")
 
 }).strict();
 
