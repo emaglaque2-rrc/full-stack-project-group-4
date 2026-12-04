@@ -17,4 +17,9 @@ export const equipmentService = {
     async add(input: NewEquipment): Promise<EquipmentRecord> {
         return equipmentRepository.add(input);
     },
+
+    // Pass equipment deletion to the repository.
+    async remove(id: number): Promise<boolean> {
+        return equipmentRepository.remove(id);
+    },
 };
