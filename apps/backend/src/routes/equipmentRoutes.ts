@@ -10,4 +10,11 @@ router.get(
     equipmentController.getAll
 );
 
+// Validate the equipment ID before retrieving a single record.
+router.get(
+    "/:id",
+    validateEquipmentId,
+    equipmentController.getById
+);
+
 export default router;
