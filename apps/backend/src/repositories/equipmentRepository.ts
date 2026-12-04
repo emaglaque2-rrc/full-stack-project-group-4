@@ -20,4 +20,13 @@ export const equipmentRepository = {
             data: input
         });
     },
+
+    // Delete equipment by ID and report whether a record was removed.
+    async remove(id: number): Promise<boolean> {
+        const result = await prisma.equipment.deleteMany({
+        where: { id }
+        });
+
+        return result.count > 0;
+    },
 };
