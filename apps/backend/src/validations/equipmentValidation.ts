@@ -34,7 +34,20 @@ export const validateEquipmentBody: RequestHandler = (
 ) => {
     const result = createEquipmentSchema.safeParse(req.body);
 
+    // Reject invalid equipment data and return the validation messages.
+    if (!result.success) {
+        res.status(400).json({
+        error: "Invalid equipment",
+        details: z.flattenError(result.error)
+        });
+        return;
+    }
 
+    // Replace the body with validated data, including trimmed text values.
+    req.body = result.data;
+
+    // Continue to the controller after validation succeeds.
+    next();
 };
 
 export const validateEquipmentId: RequestHandler = (
