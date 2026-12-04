@@ -10,6 +10,12 @@ export const validateEquipmentId: RequestHandler = (
         .max(2147483647)
         .safeParse(req.params.id);
 
+    if (!result.success) {
+        res.status(400).json({
+        error: "Invalid equipment ID"
+        });
+        return;
+    }
 
     next();
 };
