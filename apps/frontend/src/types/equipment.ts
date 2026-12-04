@@ -9,19 +9,17 @@
 // Picture property stores the filename of the equipment image located in
 // public/images/equipment-images/ folder. EquipmentItem component uses this filename
 // to render the image path when displaying each equipment item.
-export interface Equipment {
-    id: number;
-    name: string;
-    category: string;
-    description: string;
-    quantity: number;
-    availableQuantity: number;
-    condition: string;
-    location: string;
-    picture: string;
-}
+import type { EquipmentRecord } from "../../../../shared/types/equipment";
 
-// Data required to create equipment.
 // The ID is generated when adding the entry to the catalogue, 
 // so it is not required when creating a new equipment entry.
-export type NewEquipment = Omit<Equipment, 'id'>;
+export type {
+  EquipmentRecord,
+  NewEquipment
+} from "../../../../shared/types/equipment";
+
+// The API currently returns stored fields.
+// Calculated availability will be included after rental integration.
+export interface Equipment extends EquipmentRecord {
+  availableQuantity?: number;
+}
