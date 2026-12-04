@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import type {Request,Response,NextFunction} from "express";
 import userRoutes from "./routes/userRoutes";
+import equipmentRoutes from "./routes/equipmentRoutes";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(cors({origin: frontendUrl}));
 app.use(express.json());
 
 app.use("/api/user", userRoutes);
+app.use("/api/equipment", equipmentRoutes);
 
 
 // Central error handler
