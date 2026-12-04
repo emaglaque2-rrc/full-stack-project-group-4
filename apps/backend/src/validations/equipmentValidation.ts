@@ -1,6 +1,12 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 
+// Define the editable fields accepted when creating equipment.
+const createEquipmentSchema = z.object({
+    name: z.string().trim().min(1, "Equipment name is required."),
+    
+}).strict();
+
 export const validateEquipmentId: RequestHandler = (
     req, res, next
 ) => {
