@@ -169,19 +169,6 @@ export default function EquipmentForm({
                     </div>
 
                     <div>
-                        <label htmlFor="equipment-available">Available Quantity: </label>
-                        <input 
-                            id="equipment-available"
-                            type="number"
-                            value={availableQuantity}
-                            min="0"
-                            step="1"
-                            onChange={(event) => 
-                                setFieldValue("availableQuantity", event.target.value)}
-                        />
-                    </div>
-
-                    <div>
                         <label htmlFor="equipment-condition">Condition: </label>
                         <input
                             id="equipment-condition"
