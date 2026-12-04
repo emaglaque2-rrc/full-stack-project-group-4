@@ -43,7 +43,6 @@ export default function EquipmentForm({
             category: '',
             description: '',
             quantity: '',
-            availableQuantity: '',
             condition: '',
             location: '',
             picture: '',
@@ -59,7 +58,6 @@ export default function EquipmentForm({
             category,
             description,
             quantity,
-            availableQuantity,
             condition,
             location,
             picture
@@ -91,8 +89,6 @@ export default function EquipmentForm({
                     description,
                     quantity:
                         quantity.trim() === '' ? NaN : Number(quantity),
-                    availableQuantity:
-                        availableQuantity.trim() === '' ? NaN : Number(availableQuantity),
                     condition,
                     location,
                     picture,
