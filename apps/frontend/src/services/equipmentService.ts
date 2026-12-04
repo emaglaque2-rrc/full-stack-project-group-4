@@ -32,7 +32,7 @@ function normalizeEquipment(input: NewEquipment): NewEquipment {
 function validateEquipment(input: NewEquipment): void {
     const errors: string[] = [];
 
-    const { name, category, description, quantity, availableQuantity, condition, location, picture } = input;
+    const { name, category, description, quantity, condition, location, picture } = input;
 
     if (
         !name.trim() ||
@@ -61,20 +61,13 @@ function validateEquipment(input: NewEquipment): void {
         errors.push('Condition must contain only letters and spaces.');
     }
    
-    const validQuantities = 
-    Number.isInteger(quantity) &&
-    Number.isInteger(availableQuantity) &&
-    quantity >= 0 &&
-    availableQuantity >= 0;
-
-    if (!validQuantities) {
-        errors.push('Quantities must be whole numbers that are zero or greater.');
+    // Total quantity must be a non-negative whole number.
+    if (!Number.isInteger(quantity) || quantity < 0) {
+        errors.push("Quantity must be a whole number that is zero or greater.");
     }
 
-    if ( validQuantities &&
-         availableQuantity > quantity
-        ) {
-        errors.push('Available quantity cannot exceed total quantity.');
+    if (quantity > 2147483647) {
+        errors.push("Quantity is too large.");
     }
 
     if (errors.length > 0) {
