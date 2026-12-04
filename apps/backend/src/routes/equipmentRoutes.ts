@@ -27,4 +27,11 @@ router.post(
   equipmentController.add
 );
 
+// Validate the equipment ID before deleting the record.
+router.delete(
+  "/:id",
+  validateEquipmentId,
+  equipmentController.remove
+);
+
 export default router;
