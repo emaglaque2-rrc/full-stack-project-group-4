@@ -5,6 +5,18 @@ import { z } from "zod";
 const createEquipmentSchema = z.object({
     name: z.string().trim().min(1, "Equipment name is required."),
     
+    category: z.string().trim().min(1, "Category is required.").regex(
+        /^[A-Za-z\s]+$/,
+        "Category must contain only letters and spaces."
+    ),
+
+    description: z.string().trim().min(1, "Description is required."),
+
+    quantity: z.number({ error: "Quantity must be a number." })
+        .int("Quantity must be a whole number.")
+        .nonnegative("Quantity must be zero or greater.")
+        .max(2147483647, "Quantity is too large."),
+
 }).strict();
 
 export const validateEquipmentId: RequestHandler = (
