@@ -7,9 +7,12 @@ export const validateEquipmentId: RequestHandler = (
     const result = z.coerce.number()
         .int()
         .positive()
+        // I know.... very high number, but it's the max value :D (according to PostgreSQL docs, https://www.postgresql.org/docs/current/datatype-numeric.html)
+        // Checks that the route ID is a positive integer within PostgreSQL's Int range.
         .max(2147483647)
         .safeParse(req.params.id);
 
+    // Return a bad request response if ID validation fails.    
     if (!result.success) {
         res.status(400).json({
         error: "Invalid equipment ID"
@@ -17,5 +20,6 @@ export const validateEquipmentId: RequestHandler = (
         return;
     }
 
+    // Pass valid requests to the next handler.
     next();
 };
