@@ -29,6 +29,14 @@ const createEquipmentSchema = z.object({
 
 }).strict();
 
+export const validateEquipmentBody: RequestHandler = (
+    req, res, next
+) => {
+    const result = createEquipmentSchema.safeParse(req.body);
+
+
+};
+
 export const validateEquipmentId: RequestHandler = (
     req, res, next
 ) => {
