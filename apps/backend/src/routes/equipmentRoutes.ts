@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { equipmentController } from "../controllers/equipmentController";
-import { validateEquipmentId } from "../validations/equipmentValidation";
+import { 
+    validateEquipmentId,
+    validateEquipmentBody
+} from "../validations/equipmentValidation";
 
 const router = Router();
 
@@ -15,6 +18,13 @@ router.get(
     "/:id",
     validateEquipmentId,
     equipmentController.getById
+);
+
+// Validate equipment data before creating a database record.
+router.post(
+  "/",
+  validateEquipmentBody,
+  equipmentController.add
 );
 
 export default router;
