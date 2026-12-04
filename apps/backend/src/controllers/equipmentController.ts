@@ -30,4 +30,20 @@ export const equipmentController = {
 
         res.status(200).json(equipment);
     },
+
+    // Delete equipment or return not found when the ID does not exist.
+    async remove(req: Request, res: Response): Promise<void> {
+        const removed = await equipmentService.remove(
+        Number(req.params.id)
+        );
+
+        if (!removed) {
+            res.status(404).json({
+            message: "Equipment not found."
+        });
+        return;
+        }
+
+        res.sendStatus(204);
+    },
 };
