@@ -1,5 +1,5 @@
 import { prisma } from "../db/prisma";
-import type { EquipmentRecord } from "../types/equipment";
+import type { EquipmentRecord, NewEquipment } from "../types/equipment";
 
 export const equipmentRepository = {
     async getAll(): Promise<EquipmentRecord[]> {
@@ -11,6 +11,13 @@ export const equipmentRepository = {
     async getById(id: number): Promise<EquipmentRecord | null> {
         return prisma.equipment.findUnique({
             where: { id },
+        });
+    },
+
+    // Insert equipment and let the database generate its ID.
+    async add(input: NewEquipment): Promise<EquipmentRecord> {
+        return prisma.equipment.create({
+            data: input
         });
     },
 };
