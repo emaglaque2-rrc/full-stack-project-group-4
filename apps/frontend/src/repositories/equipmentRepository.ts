@@ -41,9 +41,13 @@ export const equipmentRepository = {
      * Returns a copy when found, or null when the ID does not exist.
      */
     async getById(id: number): Promise<Equipment | null> {
-        const item = equipment.find(
-            (item) => item.id === id);
-        return item ? { ...item } : null;
+        const response = await fetch(`${endpoint}/${id}`);
+
+        if (response.status === 404) {
+            return null;
+        }
+
+        return readJson<Equipment>(response);
     },
 
     /**
