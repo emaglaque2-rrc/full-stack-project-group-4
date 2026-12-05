@@ -31,9 +31,9 @@ export const equipmentRepository = {
      * Returns a new array containing copies of the stored value.
      */
     async getAll(): Promise<Equipment[]> {
-        return equipment.map((item) => ({
-            ...item,
-        }));
+        const response = await fetch(endpoint);
+
+        return readJson<Equipment[]>(response);
     },
 
     /**
