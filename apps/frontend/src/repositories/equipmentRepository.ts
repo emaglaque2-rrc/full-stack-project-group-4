@@ -1,5 +1,8 @@
 import type { Equipment, NewEquipment } from '../types/equipment';
 
+const baseUrl = import.meta.env.VITE_API_BASE_URL;
+const endpoint = `${baseUrl}/api/equipment`;
+
 /**
  * Provides data access for equipment records using an in-memory collection.
  * 
