@@ -261,3 +261,25 @@ The following response-header checks passed:
 - A different origin received no matching origin permission.
 - A preflight request for a JSON `PUT` returned `204 No Content`,
   with `PUT` and `Content-Type` permitted.
+
+### Equipment API integration and persistence
+
+The frontend equipment repository sends HTTP requests to the
+Express API. The backend accesses PostgreSQL through Prisma.
+
+| Operation | Endpoint |
+| --- | --- |
+| List equipment | GET /api/equipment |
+| Retrieve equipment | GET /api/equipment/:id |
+| Add equipment | POST /api/equipment |
+| Delete equipment | DELETE /api/equipment/:id |
+
+Persistence verification:
+
+- [X] Equipment added in one browser session appears in a separate session.
+- [X] Equipment deleted in one session is absent after another session refreshes.
+
+Equipment editing is deferred. The frontend update method remains
+an explicit placeholder.
+
+Calculated availability remains pending rental integration.
