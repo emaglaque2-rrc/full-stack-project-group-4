@@ -51,18 +51,19 @@ export const equipmentRepository = {
     },
 
     /**
-     * Creates an equipment record and assigns its ID.
+     * Create equipment; the database generates its ID.
      * Expects business validation to have been completed by the service.
      */
     async create(input: NewEquipment): Promise<Equipment> {
-        const item: Equipment = {
-            ...input,
-            id: nextId++,
-        };
-        
-        equipment = [...equipment, item];
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+        },
+        body: JSON.stringify(input)
+        });
 
-        return { ...item };
+        return readJson<Equipment>(response);
     },
 
     /**
