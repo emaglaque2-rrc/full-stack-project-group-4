@@ -88,10 +88,19 @@ export const equipmentRepository = {
      * Removing a record does not reset the ID counter.
      */
     async delete(id: number): Promise<boolean> {
-        const originalLength = equipment.length;
+        const response = await fetch(`${endpoint}/${id}`, {
+            method: "DELETE"
+        });
 
-        equipment = equipment.filter((item) => item.id !== id);
+        if (response.status === 404) {
+            return false;
+        }
 
-        return equipment.length < originalLength;
+        if (!response.ok) {
+            throw new Error(`API error: ${response.status}`);
+        }
+
+        // Successful deletion returns no JSON body.
+        return true;
     },
 };
