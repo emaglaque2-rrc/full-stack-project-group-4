@@ -76,25 +76,10 @@ export const equipmentRepository = {
      * Returns the new updated record, or null when the ID does not exist.
      */
     async update(
-        id: number,
-        input: NewEquipment,
+        _id: number,
+        _input: NewEquipment,
     ): Promise<Equipment | null> {
-        const index = equipment.findIndex((item) => item.id === id);
-
-        if (index === -1) {
-            return null;
-        }
-
-        const updatedItem: Equipment = {
-            ...input,
-            id: equipment[index].id,
-        };
-
-        equipment = equipment.map((item) => 
-            item.id === id ? updatedItem : item
-        );
-
-        return { ...updatedItem };
+        throw new Error("Equipment editing is not available yet.");
     }, 
 
     /**
