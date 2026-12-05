@@ -3,6 +3,15 @@ import type { Equipment, NewEquipment } from '../types/equipment';
 const baseUrl = import.meta.env.VITE_API_BASE_URL;
 const endpoint = `${baseUrl}/api/equipment`;
 
+// Check the response before reading its JSON data.
+async function readJson<T>(response: Response): Promise<T> {
+    if (!response.ok) {
+        throw new Error(`API error: ${response.status}`);
+    }
+
+    return await response.json() as T;
+}
+
 /**
  * Provides data access for equipment records using an in-memory collection.
  * 
