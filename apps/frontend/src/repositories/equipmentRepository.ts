@@ -1,20 +1,4 @@
-import { sampleEquipment } from '../data/sampleEquipment';
 import type { Equipment, NewEquipment } from '../types/equipment';
-
-/**
- * Copy the initial test records into the repo's working collection.
- * So changes remain available during this app session, but reset when the app reloads. *duh*
- */
-let equipment: Equipment[] = sampleEquipment.map((item) => ({
-    ...item,
-}));
-
-/**
- * Begin above the highest initial ID.
- * The zero fallback also supports an empty initial collection.
- */
-let nextId = 
-    Math.max(...equipment.map((item) => item.id), 0) + 1;
 
 /**
  * Provides data access for equipment records using an in-memory collection.
