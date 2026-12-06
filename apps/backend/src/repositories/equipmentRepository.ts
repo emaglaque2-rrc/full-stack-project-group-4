@@ -20,7 +20,7 @@ export const equipmentRepository = {
         });
     },
 
-    async getById(id: number): Promise<EquipmentRecord | null> {
+    async getById(id: number): Promise<EquipmentWithRentalItems | null> {
         return prisma.equipment.findUnique({
             where: { id },
             include: {

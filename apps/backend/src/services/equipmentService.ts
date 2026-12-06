@@ -21,17 +21,25 @@ function withAvailability(record: EquipmentWithRentalItems): Equipment  {
 }
 
 export const equipmentService = {
-    async getAll(): Promise<EquipmentRecord[]> {
-        return equipmentRepository.getAll();
+    async getAll(): Promise<Equipment[]> {
+        const equipment = await equipmentRepository.getAll();
+
+        return equipment.map(withAvailability);
     },
 
-    async getById(id: number): Promise<EquipmentRecord | null> {
-        return equipmentRepository.getById(id);
+    async getById(id: number): Promise<Equipment | null> {
+        const equipment = await equipmentRepository.getById(id);
+        return equipment ? withAvailability(equipment) : null;
     },
 
     // Pass equipment creation to the repository.
-    async add(input: NewEquipment): Promise<EquipmentRecord> {
-        return equipmentRepository.add(input);
+    async add(input: NewEquipment): Promise<Equipment> {
+        const equipment = await equipmentRepository.add(input);
+
+        return {
+            ...equipment,
+            availableQuantity: equipment.quantity
+        };
     },
 
     // Pass equipment deletion to the repository.
