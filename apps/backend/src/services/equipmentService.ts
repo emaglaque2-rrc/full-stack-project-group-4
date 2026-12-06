@@ -1,8 +1,24 @@
 import { equipmentRepository } from "../repositories/equipmentRepository";
 import type {
+    Equipment,
     EquipmentRecord,
+    EquipmentWithRentalItems,
     NewEquipment
 } from "../types/equipment";
+
+// Calculate availability from the active rental quantities.
+function withAvailability(record: EquipmentWithRentalItems): Equipment  {
+    const { rentalItems, ...equipment } = record;
+    const reservedQuantity = rentalItems.reduce(
+        (total, item) => total + item.quantity,
+        0
+    );
+
+    return {
+        ...equipment,
+        availableQuantity: equipment.quantity - reservedQuantity
+    };
+}
 
 export const equipmentService = {
     async getAll(): Promise<EquipmentRecord[]> {
