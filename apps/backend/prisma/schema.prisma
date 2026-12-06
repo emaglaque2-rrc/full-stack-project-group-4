@@ -21,6 +21,8 @@ model Equipment {
   condition     String
   location      String
   picture       String
+
+  rentalItems   RentalItem[]
 }
 
 model User {
@@ -28,6 +30,8 @@ model User {
   firstName     String
   lastName      String?
   userEmail     String    @unique
+
+  rentals       Rental[]
 }
 
 model Rental {
@@ -39,6 +43,8 @@ model Rental {
   userId        Int
   user          User @relation(fields: [userId], references: [userId], onDelete: Restrict)
 
+  items         RentalItem[]
+
   @@index([userId])
 }
 
@@ -46,4 +52,11 @@ model RentalItem {
   quantity      Int @default(1)
   rentalId      Int
   equipmentId   Int
+
+  rental        Rental @relation(fields: [rentalId], references: [rentalId], onDelete: Cascade)
+  equipmentId   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+
+  @@id([rentalId, equipmentId])
+
+  @@index([equipmentId])
 }
