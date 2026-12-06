@@ -72,7 +72,7 @@ model RentalItem {
   // Reference the equipment being rented.
   // Prevent deleting equipment while rental items reference it.
   equipmentId   Int
-  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  equipment     Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
 
   // Both foreign keys together form the composite primary key.
   // Store one row per equipment entry within a rental.
