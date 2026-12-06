@@ -47,9 +47,40 @@ async function main() {
         await tx.rental.deleteMany();
         await tx.user.deleteMany();
         await tx.equipment.deleteMany();
-        
+
+        // Insert parents before records that reference them.
         await tx.equipment.createMany({
             data: equipmentData,
+        });
+
+        await tx.user.createMany({
+            data: userData.map((user) => ({
+                userId: user.userId,
+                firstName: user.firstName,
+                lastName: user.lastName ?? null,
+                userEmail: user.userEmail
+            }))
+        });
+
+        // Preserve rental IDs and convert JSON date strings to Date objects
+        await tx.rental.createMany({
+            data: rentalData.map((rental) => ({
+                rentalId: rental.rentalId,
+                userId: rental.userId,
+                dateRented: new Date(rental.dateRented),
+                dateReturned: rental.dateReturned
+                    ? new Date(rental.dateReturned)
+                    : null,
+                status: rental.status
+            }))
+        });
+
+        await tx.rentalItem.createMany({
+            data: rentalData.map((rental) => ({
+                rentalId: rental.rentalId,
+                equipmentId: rental.equipmentId,
+                quantity: 1
+            }))
         });
 
         // Explicit seed IDs do not advance PostgreSQL's ID sequence.
