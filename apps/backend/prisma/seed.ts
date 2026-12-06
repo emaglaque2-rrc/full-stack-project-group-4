@@ -113,12 +113,14 @@ async function main() {
     });
 
     console.log("Equipment records:", await prisma.equipment.count());
-
+    console.log("User records:", await prisma.user.count());
+    console.log("Rental records:", await prisma.rental.count());
+    console.log("Rental item records:", await prisma.rentalItem.count());
 }
 
 main()
     .catch((error) => {
-        console.error(error);
+        console.error("Seeding failed:",error);
         process.exitCode = 1;
     })
     .finally(() => prisma.$disconnect());
