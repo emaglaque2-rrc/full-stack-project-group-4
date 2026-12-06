@@ -29,3 +29,15 @@ model User {
   lastName      String?
   userEmail     String    @unique
 }
+
+model Rental {
+  rentalId      Int       @id @default(autoincrement())
+  dateRented    DateTime
+  dateReturned  DateTime?
+  status        String
+
+  userId        Int
+  user          User @relation(fields: [userId], references: [userId], onDelete: Restrict)
+
+  @@index([userId])
+}
