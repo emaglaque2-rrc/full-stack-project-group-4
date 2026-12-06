@@ -41,3 +41,9 @@ model Rental {
 
   @@index([userId])
 }
+
+model RentalItem {
+  quantity      Int @default(1)
+  rentalId      Int
+  equipmentId   Int
+}
