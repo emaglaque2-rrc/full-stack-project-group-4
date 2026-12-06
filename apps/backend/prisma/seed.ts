@@ -75,6 +75,8 @@ async function main() {
             }))
         });
 
+        // Move each legacy equipment reference into its junction-table record.
+        // The original JSON has no quantity, so each rental imports one unit.
         await tx.rentalItem.createMany({
             data: rentalData.map((rental) => ({
                 rentalId: rental.rentalId,
@@ -83,7 +85,7 @@ async function main() {
             }))
         });
 
-        // Explicit seed IDs do not advance PostgreSQL's ID sequence.
+        // Explicit seed/fixture IDs do not advance PostgreSQL's ID sequence.
         // Set the next auto-generated ID above all existing equipment IDs. (MAX(id) + 1)
         await tx.$queryRaw`
         SELECT setval(
