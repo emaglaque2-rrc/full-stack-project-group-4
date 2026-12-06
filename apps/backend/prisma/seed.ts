@@ -19,12 +19,24 @@ type SeedUser = {
     rentals: SeedRental[];
 };
 
-const equipmentData = JSON.parse(
-    readFileSync(
-        new URL("./data/equipment.json", import.meta.url),
-        "utf8"
-  )
-) as Equipment[];
+// Resolve fixture paths relative to this script.
+function readJson<T>(relativePath: string): T {
+    return JSON.parse(
+        readFileSync(new URL(relativePath, import.meta.url), "utf8")
+    ) as T;
+}
+
+const equipmentData = readJson<Equipment[]>("./data/equipment.json");
+const userData = readJson<SeedUser[]>("../src/data/userData.json");
+
+// Flatten nested rentals while retaining their owning user's ID.
+// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap
+const rentalData = userData.flatMap((user) =>
+    user.rentals.map((rental) => ({
+        ...rental,
+        userId: user.userId
+    }))
+);
 
 async function main() {
     // Clear existing records and insert our JSON data.
