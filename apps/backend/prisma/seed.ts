@@ -42,7 +42,12 @@ async function main() {
     // Clear existing records and insert our JSON data.
     await prisma.$transaction(async (tx) => {
         // Restore the local equipment table from the seed fixtures.
+        // Delete children before their referenced parents.
+        await tx.rentalItem.deleteMany();
+        await tx.rental.deleteMany();
+        await tx.user.deleteMany();
         await tx.equipment.deleteMany();
+        
         await tx.equipment.createMany({
             data: equipmentData,
         });
