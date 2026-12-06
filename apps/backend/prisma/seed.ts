@@ -94,9 +94,26 @@ async function main() {
             false
         );
         `;
+
+        await tx.$queryRaw`
+        SELECT setval(
+            pg_get_serial_sequence('"User"', 'userId'),
+            COALESCE((SELECT MAX("userId") FROM "User"), 0) + 1,
+            false
+        );
+        `;
+
+        await tx.$queryRaw`
+        SELECT setval(
+            pg_get_serial_sequence('"Rental"', 'rentalId'),
+            COALESCE((SELECT MAX("rentalId") FROM "Rental"), 0) + 1,
+            false
+        );
+        `;
     });
 
     console.log("Equipment records:", await prisma.equipment.count());
+
 }
 
 main()
