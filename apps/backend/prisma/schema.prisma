@@ -55,6 +55,7 @@ model Rental {
   // A rental can contain multiple equipment entries.
   items         RentalItem[]
 
+  // RESOURCE: https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/indexes
   // Support lookups for a user's rentals.
   @@index([userId])
 }
@@ -79,6 +80,7 @@ model RentalItem {
   // Renting multiple units uses quantity rather than duplicate rows.
   @@id([rentalId, equipmentId])
 
+  // RESOURCE: https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/indexes
   // Support equipment lookups when calculating availability.
   @@index([equipmentId])
 }
