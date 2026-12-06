@@ -2,6 +2,23 @@ import { readFileSync } from "node:fs";
 import { prisma } from "../src/db/prisma";
 import type { Equipment } from "../generated/prisma/client";
 
+// Describe the existing JSON input, which differs from the database tables.
+type SeedRental = {
+    rentalId: number;
+    equipmentId: number;
+    dateRented: string;
+    dateReturned: string | null;
+    status: "In use" | "Returned";
+};
+
+type SeedUser = {
+    userId: number;
+    firstName: string;
+    lastName?: string | null;
+    userEmail: string;
+    rentals: SeedRental[];
+};
+
 const equipmentData = JSON.parse(
     readFileSync(
         new URL("./data/equipment.json", import.meta.url),
