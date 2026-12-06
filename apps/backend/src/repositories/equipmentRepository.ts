@@ -1,16 +1,36 @@
 import { prisma } from "../db/prisma";
-import type { EquipmentRecord, NewEquipment } from "../types/equipment";
+import type { 
+    EquipmentRecord,
+    EquipmentWithRentalItems, 
+    NewEquipment } from "../types/equipment";
 
 export const equipmentRepository = {
-    async getAll(): Promise<EquipmentRecord[]> {
+    // Load equipment and quantities belonging to rentals currently in use.
+    async getAll(): Promise<EquipmentWithRentalItems[]> {
         return prisma.equipment.findMany({
             orderBy: { id: "asc" },
+            include: {
+                rentalItems: {
+                    where: {
+                        rental: { status: "In use" }
+                    },
+                    select: { quantity: true }
+                }
+            }
         });
     },
 
     async getById(id: number): Promise<EquipmentRecord | null> {
         return prisma.equipment.findUnique({
             where: { id },
+            include: {
+                rentalItems: {
+                    where: {
+                        rental: { status: "In use" }
+                    },
+                    select: { quantity: true }
+                }
+            }
         });
     },
 
