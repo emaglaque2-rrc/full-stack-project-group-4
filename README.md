@@ -264,22 +264,53 @@ The following response-header checks passed:
 
 ### Equipment API integration and persistence
 
-The frontend equipment repository sends HTTP requests to the
-Express API. The backend accesses PostgreSQL through Prisma.
+The frontend equipment repository sends HTTP requests to the Express
+API. Backend requests follow routes, validation middleware, controllers,
+services, and repositories. Prisma handles PostgreSQL access.
 
-| Operation | Endpoint |
-| --- | --- |
-| List equipment | GET /api/equipment |
-| Retrieve equipment | GET /api/equipment/:id |
-| Add equipment | POST /api/equipment |
-| Delete equipment | DELETE /api/equipment/:id |
+| Method | Endpoint | Successful response |
+| --- | --- | --- |
+| GET | /api/equipment | 200 — equipment list |
+| GET | /api/equipment/:id | 200 — equipment record |
+| POST | /api/equipment | 201 — created equipment |
+| DELETE | /api/equipment/:id | 204 — deleted successfully |
+
+Invalid equipment data or IDs return 400. Missing records return 404.
+Deleting equipment referenced by rental records returns 409.
+
+### Calculated availability
+
+Equipment.quantity stores total stock. Available quantity is calculated
+by the backend as total stock minus the sum of RentalItem quantities
+belonging to rentals whose status is "In use".
+
+Returned rentals do not reduce availability.
+
+The equipment API returns availableQuantity alongside the stored fields.
+The frontend displays this value and does not accept availability as
+a manually entered form field.
+
+### Protected deletion
+
+Equipment referenced by rental items cannot be deleted. This protects
+both active and returned rental records.
+
+Equipment without rental references can be deleted normally.
+Failed deletions leave the displayed equipment unchanged.
+
 
 Persistence verification:
 
 - [X] Equipment added in one browser session appears in a separate session.
 - [X] Equipment deleted in one session is absent after another session refreshes.
+- [X] Equipment created through the frontend remains after reopening the app.
+- [X] Referenced equipment returns 409 and remains available to read.
+- [X] Seeded microphone availability is 0, external hard drive availability
+  is 7, and tripod availability is 5.
 
 Equipment editing is deferred. The frontend update method remains
 an explicit placeholder.
 
-Calculated availability remains pending rental integration.
+User/rental operations still need integration with the RentalItem
+structure. Review relationships and the branches' conflicting migration
+histories also require reconciliation.
