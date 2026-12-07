@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+// The database connection URL is configured in prisma7.config.ts
+datasource db {
+  provider = "postgresql"
+}
+
+// Store equipment catalogue details and total stock.
+// Available quantity will be calculated from items belonging to rentals marked "In use".
+model Equipment {
+  id            Int       @id @default(autoincrement())
+  name          String
+  category      String
+  description   String
+  quantity      Int
+  condition     String
+  location      String
+  picture       String
+
+  // One equipment entry can appear in multiple rental items.
+  rentalItems   RentalItem[]
+}
+
+// Store user details separately from their rental records.
+model User {
+  userId        Int       @id @default(autoincrement())
+  firstName     String
+  lastName      String?
+  userEmail     String    @unique
+
+  // One user can have multiple rentals.
+  rentals       Rental[]
+}
+
+// Store details that apply to the rental as a whole.
+model Rental {
+  rentalId      Int       @id @default(autoincrement())
+  dateRented    DateTime
+  dateReturned  DateTime? // Null when no return date has been recorded.
+  status        String // "In use" reduces availability; "Returned" does not.
+
+  // Each rental belongs to one user.
+  // Prevent deleting a user while their rental records exist.
+  userId        Int
+  user          User @relation(fields: [userId], references: [userId], onDelete: Restrict)
+
+  // A rental can contain multiple equipment entries.
+  items         RentalItem[]
+
+  // RESOURCE: https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/indexes
+  // Support lookups for a user's rentals.
+  @@index([userId])
+}
+
+// Connect rentals to equipment and record the quantity rented.
+// This explicit junction/joiner table follows Scott's composite-key pattern BTW. :D
+model RentalItem {
+  quantity      Int @default(1)
+
+  // Reference the rental that contains this item.
+  // Deleting a rental also deletes its associated line items.
+  rentalId      Int
+  rental        Rental @relation(fields: [rentalId], references: [rentalId], onDelete: Cascade)
+  
+  // Reference the equipment being rented.
+  // Prevent deleting equipment while rental items reference it.
+  equipmentId   Int
+  equipment     Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+
+  // Both foreign keys together form the composite primary key.
+  // Store one row per equipment entry within a rental.
+  // Renting multiple units uses quantity rather than duplicate rows.
+  @@id([rentalId, equipmentId])
+
+  // RESOURCE: https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/indexes
+  // Support equipment lookups when calculating availability.
+  @@index([equipmentId])
+}

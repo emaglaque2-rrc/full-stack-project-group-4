@@ -75,3 +75,242 @@ The project will have ***3*** main components:
 | UserInventory Addition Component | Zalak |
 | Individual Component Styling | Edraque, Zalak, Seth |
 | Project README | Edraque |
+
+## Local Development — Sprint 4
+
+The frontend and backend are TypeScript applications managed as npm
+workspaces. Run the following commands from the repository root.
+
+### Install dependencies
+
+```bash
+npm ci
+```
+
+Both applications use the root `package-lock.json`.
+
+### Run both applications
+
+```bash
+npm run dev
+```
+
+- Frontend: http://localhost:5173
+- Backend users endpoint: http://localhost:3000/api/user
+
+Press Ctrl+C to stop both applications.
+
+### Run an application separately
+
+```bash
+npm run dev -w @rrr/frontend
+npm run dev -w @rrr/backend
+```
+
+Run each command in its own terminal when starting both separately.
+
+### Build the frontend
+
+```bash
+npm run build -w @rrr/frontend
+```
+
+This checks the frontend TypeScript projects and generates the production
+files in `apps/frontend/dist/`.
+
+### Current data storage
+
+The applications currently use temporary data. Database integration and
+persistence will be completed in subsequent Sprint 4 requirements.
+
+## Development Database — Sprint 4
+
+Each developer runs a separate local PostgreSQL database using the
+shared root `docker-compose.yml`. Docker Desktop must be running.
+
+### Start PostgreSQL
+
+From the repository root:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+### Verify the database
+
+```bash
+docker compose exec database psql -U user -d user_database -c "SELECT current_database(), current_user;"
+```
+
+Expected result: database `user_database`, user `user`.
+
+### Local connection details
+
+- Host: `localhost`
+- Port: `5433`
+- Database: `user_database`
+- Username: `user`
+- Password: `password`
+
+These credentials are for local development. Docker maps host port 5433 to PostgreSQL's internal port 5432.
+This avoids a conflict with a locally installed PostgreSQL server.
+
+### Stop PostgreSQL
+
+```bash
+docker compose stop
+```
+
+Database files are stored in the named `postgres_data` volume and
+remain when the container stops. Start it again with `docker compose up -d`.
+
+Each developer's data is independent. The team will share Prisma models,
+migrations, and seed code through Git.
+
+## Prisma Setup — Sprint 4
+
+After installing dependencies with `npm ci`, start PostgreSQL from
+the repository root:
+
+```bash
+docker compose up -d
+```
+
+### Configure the Backend Environment
+
+Create `apps/backend/.env` locally with these variables:
+
+- `PORT`: the Express server port.
+- `FRONTEND_URL`: the frontend origin allowed by CORS.
+- `DATABASE_URL`: the PostgreSQL connection string for your local database.
+
+Use your local database configuration to supply the values. The shared
+Docker configuration exposes PostgreSQL on host port (secret :D)
+
+The `.env` file is ignored by Git and must remain uncommitted.
+
+### Validate the Schema and Generate Prisma Client
+
+From the repository root:
+
+```bash
+cd apps/backend
+npx prisma validate --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
+cd ../..
+```
+
+The generated client is stored in `apps/backend/generated/prisma`
+and is ignored by Git. Generate it during initial setup and regenerate
+it after Prisma schema changes.
+
+Client generation creates application code; database migrations are
+handled separately.
+
+### Shared Prisma Client
+
+Backend database access uses the client exported from
+`apps/backend/src/db/prisma.ts`. Import this shared instance rather
+than creating a separate client for each resource.
+
+### Apply Development Migrations
+
+From `apps/backend`:
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
+### Reset Development Equipment Data
+
+From `apps/backend`:
+
+```bash
+npx prisma db seed
+```
+
+This replaces the Equipment table's contents with the records in
+`prisma/data/equipment.json`. Run it when intentionally restoring
+development fixtures. Normal application startup does not run the seed.
+
+## CORS Configuration — Sprint 4
+
+The backend uses Express's `cors` middleware. The allowed frontend origin
+is read from `FRONTEND_URL` in the developer's local backend `.env` file.
+
+The value must match the frontend's protocol, hostname, and port.
+The backend reports a startup error if `FRONTEND_URL` is missing.
+
+Browsers can read backend responses from the configured frontend origin.
+Other browser origins are not granted access to read those responses.
+
+CORS is enforced by browsers. It does not authenticate requests or prevent
+tools such as curl and Postman from calling the API.
+
+The middleware is registered before the API routes and handles preflight
+`OPTIONS` requests.
+
+### Verification
+
+The following response-header checks passed:
+
+- The configured frontend origin received a matching
+  `Access-Control-Allow-Origin` header.
+- A different origin received no matching origin permission.
+- A preflight request for a JSON `PUT` returned `204 No Content`,
+  with `PUT` and `Content-Type` permitted.
+
+### Equipment API integration and persistence
+
+The frontend equipment repository sends HTTP requests to the Express
+API. Backend requests follow routes, validation middleware, controllers,
+services, and repositories. Prisma handles PostgreSQL access.
+
+| Method | Endpoint | Successful response |
+| --- | --- | --- |
+| GET | /api/equipment | 200 — equipment list |
+| GET | /api/equipment/:id | 200 — equipment record |
+| POST | /api/equipment | 201 — created equipment |
+| DELETE | /api/equipment/:id | 204 — deleted successfully |
+
+Invalid equipment data or IDs return 400. Missing records return 404.
+Deleting equipment referenced by rental records returns 409.
+
+### Calculated availability
+
+Equipment.quantity stores total stock. Available quantity is calculated
+by the backend as total stock minus the sum of RentalItem quantities
+belonging to rentals whose status is "In use".
+
+Returned rentals do not reduce availability.
+
+The equipment API returns availableQuantity alongside the stored fields.
+The frontend displays this value and does not accept availability as
+a manually entered form field.
+
+### Protected deletion
+
+Equipment referenced by rental items cannot be deleted. This protects
+both active and returned rental records.
+
+Equipment without rental references can be deleted normally.
+Failed deletions leave the displayed equipment unchanged.
+
+
+Persistence verification:
+
+- [X] Equipment added in one browser session appears in a separate session.
+- [X] Equipment deleted in one session is absent after another session refreshes.
+- [X] Equipment created through the frontend remains after reopening the app.
+- [X] Referenced equipment returns 409 and remains available to read.
+- [X] Seeded microphone availability is 0, external hard drive availability
+  is 7, and tripod availability is 5.
+
+Equipment editing is deferred. The frontend update method remains
+an explicit placeholder.
+
+User/rental operations still need integration with the RentalItem
+structure. Review relationships and the branches' conflicting migration
+histories also require reconciliation.
