@@ -34,8 +34,8 @@ function EquipmentItem({
             
             <div className="equipment-item__details">
                 <p><strong>Quantity:</strong> {equipment.quantity}</p>
-                {/* The dash represents a value that hasn’t been supplied. A genuine availability of 0 still displays as 0. */}
-                <p><strong>Available:</strong> {equipment.availableQuantity ?? "—"}</p>
+                {/* Availability is calculated by the backend from active rentals. */}
+                <p><strong>Available:</strong> {equipment.availableQuantity}</p>
                 <p><strong>Condition:</strong> {equipment.condition}</p>
                 <p><strong>Location:</strong> {equipment.location}</p>
                 <p><strong>Category:</strong> {equipment.category}</p>
