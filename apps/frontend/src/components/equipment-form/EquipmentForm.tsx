@@ -24,7 +24,7 @@ interface EquipmentFormProps {
  * to use useEquipment hook, equipmentService, and equipmentRepository.
  * 
  * The service normalizes text and validates equipment business rules.
- * The repository stores equipment and assigns its ID.
+ * The API saves the equipment, and PostgreSQL generates its ID.
  * 
  * This component manages submission progress, displays errors, and preserves
  * entered values when submission fails.

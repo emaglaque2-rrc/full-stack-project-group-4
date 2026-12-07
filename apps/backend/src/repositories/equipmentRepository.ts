@@ -20,6 +20,10 @@ export const equipmentRepository = {
         });
     },
 
+    /**
+     * 
+     * Retrieve equipment by ID, or return null for a 404 response.
+     */
     async getById(id: number): Promise<EquipmentWithRentalItems | null> {
         return prisma.equipment.findUnique({
             where: { id },
@@ -41,7 +45,11 @@ export const equipmentRepository = {
         });
     },
 
-    // Delete equipment by ID and report whether a record was removed.
+    /**
+     * 
+     * Delete equipment by ID.
+     * Return false for a missing record and throw for other failures.
+     */
     async remove(id: number): Promise<boolean> {
         const result = await prisma.equipment.deleteMany({
         where: { id }

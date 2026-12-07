@@ -109,8 +109,8 @@ export const equipmentService = {
     },
 
     /**
-     * Normalizes and validates equipment before creating it.
-     * The repository assigns the ID.
+     * Normalize and validate input before requesting equipment creation.
+     * Return the saved record, including its database-generated ID.
      */
     async addEquipment(input: NewEquipment): Promise<Equipment> {
         const normalizedInput = normalizeEquipment(input);

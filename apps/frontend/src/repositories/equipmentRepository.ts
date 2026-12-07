@@ -13,21 +13,17 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 /**
- * Provides data access for equipment records using an in-memory collection.
- * 
- * The service layer calls these methods and handles business validation.
- * THis repository does not manage React state or display error messages.
- * 
- * Methods return Promises to follow the Monsters repo pattern and
- * prepare callers for future asynchronous backend requests.
- * This implementation does not currently make HTTP requests.
- * 
- * Returned records are shallow copies. This is sufficient for the current
- * Equipment type because its fields contain only primitive values.
+ * Provides equipment data access through the Express API.
+ *
+ * The frontend service validates input before calling this repository.
+ * The backend independently validates requests and accesses PostgreSQL.
+ *
+ * Methods return API records and throw when an HTTP request fails.
+ * React state and displayed feedback belong to the UI layer.
  */
 export const equipmentRepository = {
     /**
-     * Reads all equipment records.
+     * Retrieve all equipment. Load equipment and quantities belonging to rentals currently in use.
      * Returns a new array containing copies of the stored value.
      */
     async getAll(): Promise<Equipment[]> {
@@ -37,8 +33,7 @@ export const equipmentRepository = {
     },
 
     /**
-     * REads one equipment record by ID.
-     * Returns a copy when found, or null when the ID does not exist.
+     * Retrieve equipment by ID, or return null for a 404 response.
      */
     async getById(id: number): Promise<Equipment | null> {
         const response = await fetch(`${endpoint}/${id}`);
@@ -51,8 +46,8 @@ export const equipmentRepository = {
     },
 
     /**
-     * Create equipment; the database generates its ID.
-     * Expects business validation to have been completed by the service.
+     * Create equipment; send equipment input to the API and return the saved record.
+     * PostgreSQL database generates the equipment ID.
      */
     async create(input: NewEquipment): Promise<Equipment> {
         const response = await fetch(endpoint, {
@@ -85,7 +80,7 @@ export const equipmentRepository = {
     /**
      * Deletes an equipment recorded by ID.
      * Returns true if a record was removed, or false if none matched.
-     * Removing a record does not reset the ID counter.
+     * Return false for a missing record and throw for other failures.
      */
     async delete(id: number): Promise<boolean> {
         const response = await fetch(`${endpoint}/${id}`, {

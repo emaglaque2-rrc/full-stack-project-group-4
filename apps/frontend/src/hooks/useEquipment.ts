@@ -78,7 +78,7 @@ export function useEquipment() {
     /**
      * Creates equipment throuhg the service and adds the returned record to the collection displayed by React.
      * 
-     * The service normalizes and validates the input. The repo stores the record and assigns its ID. React state is updated only after
+     * The service normalizes and validates the input. The API saves the equipment, and PostgreSQL generates its ID. React state is updated only after
      * that operation succeeds.
      * 
      * Uses a functional state update to append the created record to the latest equipment list.
