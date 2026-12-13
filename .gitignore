@@ -11,6 +11,9 @@ node_modules
 dist
 dist-ssr
 *.local
+.postman/
+postman/
+/apps/frontend/.env
 
 # Editor directories and files
 .vscode/*
