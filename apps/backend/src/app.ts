@@ -2,8 +2,8 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import type {Request,Response,NextFunction} from "express";
-import userRoutes from "./routes/userRoutes";
-import equipmentRoutes from "./routes/equipmentRoutes";
+import userRoutes from "./routes/userRoutes.js";
+import equipmentRoutes from "./routes/equipmentRoutes.js";
 
 const app = express();
 

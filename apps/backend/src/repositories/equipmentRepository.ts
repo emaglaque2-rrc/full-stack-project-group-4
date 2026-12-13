@@ -1,8 +1,8 @@
-import { prisma } from "../db/prisma";
+import { prisma } from "../db/prisma.js";
 import type { 
     EquipmentRecord,
     EquipmentWithRentalItems, 
-    NewEquipment } from "../types/equipment";
+    NewEquipment } from "../types/equipment.js";
 
 export const equipmentRepository = {
     // Load equipment and quantities belonging to rentals currently in use.

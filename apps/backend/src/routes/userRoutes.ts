@@ -1,6 +1,6 @@
 import { Router } from "express";
-import userController from "../controllers/userController";
-import { validateCreateUser, validateUpdateUser } from "../validations/userValidation";
+import userController from "../controllers/userController.js";
+import { validateCreateUser, validateUpdateUser } from "../validations/userValidation.js";
 
 const router = Router();
 

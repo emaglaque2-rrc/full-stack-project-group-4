@@ -1,10 +1,10 @@
-import { equipmentRepository } from "../repositories/equipmentRepository";
+import { equipmentRepository } from "../repositories/equipmentRepository.js";
 import type {
     Equipment,
     EquipmentRecord,
     EquipmentWithRentalItems,
     NewEquipment
-} from "../types/equipment";
+} from "../types/equipment.js";
 
 // Calculate availability from the active rental quantities.
 function withAvailability(record: EquipmentWithRentalItems): Equipment  {

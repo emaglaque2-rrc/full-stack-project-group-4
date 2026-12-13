@@ -1,5 +1,5 @@
-import userData from '../data/userData.json';
-import type { User } from '../types/users';
+import userData from '../data/userData.json' with { type: 'json' };
+import type { User } from '../types/users.js';
 
 //This is temporary in memory data 
 let users: User[] = userData as User[];

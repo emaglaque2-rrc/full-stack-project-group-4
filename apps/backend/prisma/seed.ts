@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { prisma } from "../src/db/prisma";
-import type { Equipment } from "../generated/prisma/client";
+import { prisma } from "../src/db/prisma.js";
+import type { Equipment } from "../generated/prisma/client.js";
 
 // Describe the existing JSON input, which differs from the database tables.
 type SeedRental = {

@@ -1,9 +1,9 @@
 import { Router } from "express";
-import { equipmentController } from "../controllers/equipmentController";
+import { equipmentController } from "../controllers/equipmentController.js";
 import { 
     validateEquipmentId,
     validateEquipmentBody
-} from "../validations/equipmentValidation";
+} from "../validations/equipmentValidation.js";
 
 const router = Router();
 

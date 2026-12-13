@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import { equipmentService } from "../services/equipmentService";
-import type { NewEquipment } from "../types/equipment";
-import { Prisma } from "../../generated/prisma/client";
+import { equipmentService } from "../services/equipmentService.js";
+import type { NewEquipment } from "../types/equipment.js";
+import { Prisma } from "../../generated/prisma/client.js";
 
 export const equipmentController = {
     async getAll(_req: Request, res: Response): Promise<void> {
