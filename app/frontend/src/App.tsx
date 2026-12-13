@@ -2,7 +2,6 @@ import './App.css';
 import { Routes, Route } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import EquipmentInventory from './components/equipment-inventory/EquipmentInventory';
-import RenderReviews from './components/reviews/reviews';
 import UserPage from './components/user-page/user-page';
 import { useEquipment } from './hooks/useEquipment';
 import useUsers from './hooks/useUser';
@@ -76,11 +75,6 @@ const {
                   )
                 }
             />
-
-          <Route 
-                path="reviews"
-                element={<RenderReviews equipment={equipment} />}
-          />
 
         </Route>
       </Routes>
