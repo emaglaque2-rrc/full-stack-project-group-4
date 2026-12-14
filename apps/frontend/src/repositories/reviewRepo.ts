@@ -1,4 +1,4 @@
-import type { Review } from "../../../shared/types/review";
+import type { Review } from "../types/review";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL;
 const endpoint = `${baseUrl}/api/reviews`;
