@@ -1,0 +1,16 @@
+{
+   "relatedProjects": ["prj_4nU4T6X9AYj3qpZokso5wS5BowGu"],
+
+   "git": {
+     "deploymentEnabled": {
+         "*": false,
+         "main": true
+        }
+    },
+    "rewrites": [
+    {
+        "source": "/(.*)",
+        "destination": "/index.html"
+        }
+    ]
+}
