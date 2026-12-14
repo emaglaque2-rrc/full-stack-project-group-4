@@ -6,6 +6,6 @@ export interface Review {
     body: string;
     rating: number;
     datePosted: string;
-    dateUpdated?: string;
+    dateUpdated?: string | undefined;
 }    
 
