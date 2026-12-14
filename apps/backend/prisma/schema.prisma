@@ -14,6 +14,19 @@ datasource db {
   provider = "postgresql"
 }
 
+
+model Review {
+  id            BigInt @id
+  title         String
+  author        String
+  product       String
+  body          String
+  rating        Int
+  datePosted    String
+  dateUpdated   String?
+}
+
+
 // Store equipment catalogue details and total stock.
 // Available quantity will be calculated from items belonging to rentals marked "In use".
 model Equipment {
