@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import EquipmentItem from '../equipment-item/EquipmentItem';
 import './EquipmentInventory.css';
-import { reviewService } from '../../services/reviewService';
 import type { EquipmentInventoryProps } from '../../types/equipmentInventoryProps';
 import { EquipmentSearch } from '../equipment-search/EquipmentSearch';
 import EquipmentForm from '../equipment-form/EquipmentForm';
