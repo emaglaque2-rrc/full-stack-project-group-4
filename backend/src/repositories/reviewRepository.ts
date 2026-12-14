@@ -6,7 +6,7 @@ import type {Review as DbReview} from "../generated/prisma/client.js"
 
 function toReview(row: DbReview) {
   return {
-    id: row.id,
+    id: Number(row.id),
     title: row.title,
     author: row.author,
     product: row.product,
@@ -35,7 +35,7 @@ export const reviewRepository = {
   async addReview(input: Review): Promise<Review> {
     const review = await prisma.review.create({
       data: {
-        id: input.id,
+        id: BigInt(input.id),
         title: input.title,
         author: input.author,
         product: input.product,
@@ -51,7 +51,7 @@ export const reviewRepository = {
 
   async removeReview(id: number) {
     const review = await prisma.review.delete({
-      where: { id },
+      where: {id: BigInt(id) },
     });
     return toReview(review);
   }
