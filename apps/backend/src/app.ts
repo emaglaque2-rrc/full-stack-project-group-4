@@ -17,7 +17,7 @@ app.use(cors({origin: frontendUrl}));
 
 app.use(express.json());
 
-app.use("/api/user", userRoutes);
+app.use("/api/users", userRoutes);
 app.use("/api/equipment", equipmentRoutes);
 
 

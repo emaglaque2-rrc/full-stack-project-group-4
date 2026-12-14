@@ -25,3 +25,7 @@ postman/
 *.njsproj
 *.sln
 *.sw?
+
+#Enivronment variables 
+.env
+.env.*
