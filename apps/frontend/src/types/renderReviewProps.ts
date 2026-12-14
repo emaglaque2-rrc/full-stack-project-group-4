@@ -1,4 +1,4 @@
-import type { Review } from "./review";
+import type { Review } from "../../../../shared/types/review";
 import type { Equipment } from "./equipment";
 
 export interface RenderReviewsProps {

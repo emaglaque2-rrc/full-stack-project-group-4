@@ -1,4 +1,4 @@
-import type { Review } from "../types/review";
+import type { Review } from "../../../../shared/types/review";
 import { reviewRepository } from "../repositories/reviewRepo";
 
 
