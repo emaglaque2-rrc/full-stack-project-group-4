@@ -4,7 +4,7 @@ import cors from "cors";
 import type {Request,Response,NextFunction} from "express";
 import userRoutes from "./routes/userRoutes.js";
 import equipmentRoutes from "./routes/equipmentRoutes.js";
-import { clerkMiddleware } from "@lclerk/express";
+import { clerkMiddleware } from "@clerk/express";
 
 const app = express();
 
@@ -19,6 +19,14 @@ if (!process.env.CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) {
 }
 
 app.use(cors({origin: frontendUrl}));
+
+// Verifies Clerk session tokens and makes authentication
+// information available to subsequent middleware and route handlers.
+app.use(
+  clerkMiddleware({
+    authorizedParties: [frontendUrl],
+  })
+);
 
 app.use(express.json());
 
