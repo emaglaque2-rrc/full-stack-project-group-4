@@ -4,7 +4,7 @@ import { prisma } from "../db/prisma.js";
 // Find or create the local database user associated with the Clerk account.
 export async function resolveEquipmentCreatorId(
     clerkUserId: string
-): Promise<number> {
+): Promise<number | null> {
     const existing = await prisma.user.findUnique({
         where: { clerkUserId },
         select: { userId: true }
@@ -19,7 +19,7 @@ export async function resolveEquipmentCreatorId(
     const email = user.primaryEmailAddress;
 
     if (email?.verification?.status !== "verified") {
-        throw new Error("A verified primary email is required.");
+        return null;
     }
 
     const creator = await prisma.user.upsert({

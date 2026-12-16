@@ -2,6 +2,8 @@ import type { Request, Response } from "express";
 import { equipmentService } from "../services/equipmentService.js";
 import type { NewEquipment } from "../types/equipment.js";
 import { Prisma } from "../../generated/prisma/client.js";
+import { getAuth } from "@clerk/express";
+import { resolveEquipmentCreatorId } from "../services/equipmentCreatorService.js";
 
 export const equipmentController = {
     async getAll(_req: Request, res: Response): Promise<void> {
@@ -11,10 +13,48 @@ export const equipmentController = {
     },
 
     // Create equipment after the request body has passed validation.
+    // Associate new equipment with the authenticated administrator.
     async add(req: Request, res: Response): Promise<void> {
+        const auth = getAuth(req);
+
+        if (!auth.userId) {
+            res.status(401).json({
+                error: "You must be logged in."
+            });
+            return;
+        }
+
+        let createdById: number | null;
+
+        try {
+            createdById = await resolveEquipmentCreatorId(auth.userId);
+        } catch (error) {
+            // Prevent conflicts with existing database user records.
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === "P2002"
+            ) {
+                res.status(409).json({
+                    error: "An existing user record conflicts with this account."
+                });
+                return;
+            }
+
+            throw error;
+        }
+
+        if (createdById === null) {
+            res.status(403).json({
+                error: "A verified primary email is required."
+            });
+            return;
+        }
+
         const equipment = await equipmentService.add(
-        req.body as NewEquipment
-    );
+            req.body as NewEquipment,
+            createdById
+        );
+
         res.status(201).json(equipment);
     },
 
