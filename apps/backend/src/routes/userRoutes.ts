@@ -12,11 +12,14 @@ router.get("/", requireAdmin, userController.getAllUsers);
 // Authenticated user: Get user by ID
 router.get("/:id", requireUser, userController.getUserById);
 
-// Create a new user
-router.post("/", validateCreateUser, userController.createUser);
+// Authenticated user: creates the profile
+router.post("/", requireUser, validateCreateUser, userController.createUser);
 
 // Authenticated user: Update an existing user
 router.put("/:id", requireUser, validateUpdateUser, userController.updateUser);
+
+// Admin: Add equipment to a user's rental
+router.post("/:userId/rentals", requireAdmin, userController.createRental);
 
 // Admin: Delete a specific rental
 router.delete(

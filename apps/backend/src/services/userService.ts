@@ -71,6 +71,19 @@ export const userService = {
         );
     },
 
+    // admin to create a rental and assign equipment to a user 
+    async createRental(
+        userId: number,
+        equipmentId: number,
+        dateRented: string
+    ) {
+        return await userRepository.createRental(
+            userId,
+            equipmentId,
+            dateRented
+        );
+    },
+
     // Delete a specific rental
     async deleteRental(
         userId: number,

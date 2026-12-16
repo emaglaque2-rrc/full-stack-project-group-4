@@ -1,69 +1,77 @@
 // @ts-ignore -- CSS imports are resolved by the frontend bundler.
-import  './user-inventory.css'
-import type { User } from "../../types/user"
-import type { UserInventoryProps } from '../../types/userInventoryProps'
+import './user-inventory.css';
+import type { User } from '../../types/user';
+import type { UserInventoryProps } from '../../types/userInventoryProps';
 import { useState } from 'react';
 import { useFormInput } from '../../hooks/useFormInput';
 
-
-function UserInventory({ users,equipment,updateUser, removeRental }: UserInventoryProps) {
-
-    // stores the user that is being currently edited
+function UserInventory({
+    users,
+    equipment,
+    isAdmin,
+    updateUser,
+    removeRental,
+    createRental,
+}: UserInventoryProps) {
     const [editingUser, setEditingUser] = useState<User | null>(null);
 
-    // manages the form values and the validation messages
-    const { values, setFieldValue, errorMessage, setErrorMessage,resetForm} = useFormInput({
-        firstName: "",
-        lastName:"",
-        userEmail: "",
-        selectedEquipment: "",
-        dateRented: "",
-    })
+    const [selectedUserId, setSelectedUserId] = useState('');
+    const [selectedEquipmentId, setSelectedEquipmentId] = useState('');
+    const [rentalDate, setRentalDate] = useState('');
+    const [rentalMessage, setRentalMessage] = useState('');
 
-    //Remove a rental through the hook and service
+    const {
+        values,
+        setFieldValue,
+        errorMessage,
+        setErrorMessage,
+        resetForm,
+    } = useFormInput({
+        firstName: '',
+        lastName: '',
+        userEmail: '',
+    });
+
     async function handleRemoveRental(
-        userId: User["userId"],
-        equipmentId: number
+        userId: User['userId'],
+        rentalId: number
     ) {
         try {
-            await removeRental(userId, equipmentId);
+            await removeRental(userId, rentalId);
         } catch (error) {
-            console.error("Unable to remove rental:", error);
+            console.error('Unable to remove rental:', error);
         }
     }
 
-    // loads the selected user's details into the edit form
-    async function handleEdit(user: User) {
+    function handleEdit(user: User) {
         setEditingUser(user);
-        setFieldValue("firstName", user.firstName);
-        setFieldValue("lastName", user.lastName ?? "");
-        setFieldValue("userEmail", user.userEmail);
-        setErrorMessage("");
+        setFieldValue('firstName', user.firstName);
+        setFieldValue('lastName', user.lastName ?? '');
+        setFieldValue('userEmail', user.userEmail);
+        setErrorMessage('');
     }
 
-    // Validates the form and saves the updated user details
-    async function handleSave(event: React.SubmitEvent<HTMLFormElement>) {
+    async function handleSave(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        setErrorMessage("");
+        setErrorMessage('');
 
         if (!editingUser) return;
 
         if (values.firstName.trim().length < 3) {
-            setErrorMessage("First name must be at least 3 characters.");
+            setErrorMessage('First name must be at least 3 characters.');
             return;
         }
 
         if (values.lastName.trim().length < 2) {
-            setErrorMessage("Last name must be at least 2 characters.");
+            setErrorMessage('Last name must be at least 2 characters.');
             return;
         }
 
-        if (!values.userEmail.includes("@")) {
-            setErrorMessage("Please enter a valid email address.");
+        if (!values.userEmail.includes('@')) {
+            setErrorMessage('Please enter a valid email address.');
             return;
         }
 
-        // creates an updated user while keeping their existing rentals
         const updatedUser: User = {
             ...editingUser,
             firstName: values.firstName.trim(),
@@ -77,73 +85,111 @@ function UserInventory({ users,equipment,updateUser, removeRental }: UserInvento
             resetForm();
         } catch (error) {
             setErrorMessage(
-                error instanceof Error ? error.message : "Unable to update user."
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to update user.'
             );
         }
     }
 
-    // adds another new rental to the selected  user's rental list
-    async function handleAddRental() {
-       setErrorMessage("");
+    async function handleCreateRental(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setRentalMessage('');
 
-        if (!editingUser) return;
-
-        if (!values.selectedEquipment || !values.dateRented) {
-            setErrorMessage("Please select equipment and a rental date.");
+        if (!selectedUserId || !selectedEquipmentId || !rentalDate) {
+            setRentalMessage('Please complete all fields.');
             return;
         }
-
-        const equipmentId = Number(values.selectedEquipment);
-
-        // Prevents adding the same equipment twice to this user's rentals.
-        const alreadyRented = editingUser.rentals.some(
-            (rental) => rental.equipmentId === equipmentId
-        );
-
-        if (alreadyRented) {
-            setErrorMessage("This equipment is already listed for this user.");
-            return;
-        }
-
-        const newRental = {
-            equipmentId: equipmentId,
-            dateRented: values.dateRented,
-            dateReturned: "",
-            status: "In Use",
-        };
-
-        const updatedUser: User = {
-            ...editingUser,
-            rentals: [...editingUser.rentals, newRental],
-        };
 
         try {
-            await updateUser(updatedUser);
-            setEditingUser(updatedUser);
-            setFieldValue("selectedEquipment", "");
-            setFieldValue("dateRented", "");
-            setErrorMessage("");
+            await createRental(
+                Number(selectedUserId),
+                Number(selectedEquipmentId),
+                rentalDate
+            );
+
+            setSelectedUserId('');
+            setSelectedEquipmentId('');
+            setRentalDate('');
+            setRentalMessage('Rental assigned successfully!');
         } catch (error) {
-            setErrorMessage(
-                error instanceof Error ? error.message : "Unable to add rental."
+            setRentalMessage(
+                error instanceof Error ? error.message : 'Unable to assign rental.'
             );
         }
-    } 
+    }
 
-
+    
     return (
         <section className="user-inventory">
-            <h2> User Information</h2>
-            {editingUser && (
+            <h2>{isAdmin ? 'User Inventory' : 'My User Information'}</h2>
+
+            {/* Admin-only form to assign equipment to a user */}
+            {isAdmin && (
+                <form onSubmit={handleCreateRental}>
+                    <h3>Assign Equipment to User</h3>
+
+                    <label htmlFor="rentalUser">Select User:</label>
+                    <select
+                        id="rentalUser"
+                        value={selectedUserId}
+                        onChange={(event) => setSelectedUserId(event.target.value)}
+                        required
+                    >
+                        <option value="">Choose a user</option>
+                        {users.map((user) => (
+                            <option key={user.userId} value={user.userId}>
+                                {user.firstName} {user.lastName} ({user.userEmail})
+                            </option>
+                        ))}
+                    </select>
+
+                    <label htmlFor="rentalEquipment">Select Equipment:</label>
+                    <select
+                        id="rentalEquipment"
+                        value={selectedEquipmentId}
+                        onChange={(event) => setSelectedEquipmentId(event.target.value)}
+                        required
+                    >
+                        <option value="">Choose equipment</option>
+                        {equipment.map((item) => (
+                            <option key={item.id} value={item.id}>
+                                {item.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    <label htmlFor="rentalDate">Date Rented:</label>
+                    <input
+                        id="rentalDate"
+                        type="date"
+                        value={rentalDate}
+                        onChange={(event) => setRentalDate(event.target.value)}
+                        required
+                    />
+
+                    {rentalMessage && <p role="status">{rentalMessage}</p>}
+
+                    <button type="submit">Assign Rental</button>
+                </form>
+            )}
+
+            {!isAdmin && users.length > 0 && (
+                <button type="button" onClick={() => handleEdit(users[0])}>
+                    Edit Profile
+                </button>
+            )}
+
+            {editingUser && !isAdmin && (
                 <form onSubmit={handleSave}>
-                    <h3>Edit User #{editingUser.userId}</h3>
+                    <h3>Edit Profile</h3>
 
                     <label htmlFor="editFirstName">First Name:</label>
                     <input
                         id="editFirstName"
                         value={values.firstName}
                         onChange={(event) =>
-                            setFieldValue("firstName", event.target.value)
+                            setFieldValue('firstName', event.target.value)
                         }
                         required
                     />
@@ -153,7 +199,7 @@ function UserInventory({ users,equipment,updateUser, removeRental }: UserInvento
                         id="editLastName"
                         value={values.lastName}
                         onChange={(event) =>
-                            setFieldValue("lastName", event.target.value)
+                            setFieldValue('lastName', event.target.value)
                         }
                         required
                     />
@@ -164,45 +210,10 @@ function UserInventory({ users,equipment,updateUser, removeRental }: UserInvento
                         type="email"
                         value={values.userEmail}
                         onChange={(event) =>
-                            setFieldValue("userEmail", event.target.value)
+                            setFieldValue('userEmail', event.target.value)
                         }
                         required
                     />
-
-                    <h3>Add Rental</h3>
-
-                    <label htmlFor="selectedEquipment">Equipment:</label>
-                    <select
-                        id="selectedEquipment"
-                        value={values.selectedEquipment}
-                        onChange={(event) =>
-                            setFieldValue("selectedEquipment", event.target.value)
-                        }
-                        required
-                    >
-                        <option value="">Select equipment</option>
-
-                        {equipment.map((item) => (
-                            <option key={item.id} value={item.id}>
-                                {item.name} (ID: {item.id})
-                            </option>
-                        ))}
-                    </select>
-
-                    <label htmlFor="dateRented">Date Rented:</label>
-                    <input
-                        id="dateRented"
-                        type="date"
-                        value={values.dateRented}
-                        onChange={(event) =>
-                            setFieldValue("dateRented", event.target.value)
-                        }
-                        required
-                    />
-
-                    <button type="button" onClick={handleAddRental}>
-                        Add Rental
-                    </button>
 
                     {errorMessage && <p role="alert">{errorMessage}</p>}
 
@@ -219,6 +230,7 @@ function UserInventory({ users,equipment,updateUser, removeRental }: UserInvento
                     </button>
                 </form>
             )}
+
             <table>
                 <thead>
                     <tr>
@@ -230,34 +242,90 @@ function UserInventory({ users,equipment,updateUser, removeRental }: UserInvento
                         <th>Date Rented</th>
                         <th>Date Returned</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        {isAdmin && <th>Action</th>}
                     </tr>
                 </thead>
 
                 <tbody>
-                    {users.map((user) =>
-                        user.rentals.map((rental) =>
-                            <tr key={`${user.userId}-${rental.equipmentId}`}>
+                    {users.map((user) => (
+                        user.rentals.length > 0 ? (
+                            user.rentals.map((rental) => (
+                                rental.items.length > 0 ? (
+                                    rental.items.map((item) => (
+                                        <tr key={`${rental.rentalId}-${item.equipmentId}`}>
+                                            <td>{user.userId}</td>
+                                            <td>{user.firstName}</td>
+                                            <td>{user.lastName}</td>
+                                            <td>{user.userEmail}</td>
+                                            <td>{item.equipmentId}</td>
+                                            <td>{rental.dateRented.split('T')[0]}</td>
+                                            <td>{rental.dateReturned?.split('T')[0] ?? 'Not returned'}</td>
+                                            <td>{rental.status}</td>
+                                            {isAdmin && (
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleRemoveRental(
+                                                                user.userId,
+                                                                rental.rentalId
+                                                            )
+                                                        }
+                                                    >
+                                                        Remove Rental
+                                                    </button>
+                                                </td>
+                                            )}
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr key={rental.rentalId}>
+                                        <td>{user.userId}</td>
+                                        <td>{user.firstName}</td>
+                                        <td>{user.lastName}</td>
+                                        <td>{user.userEmail}</td>
+                                        <td>-</td>
+                                        <td>{rental.dateRented.split('T')[0]}</td>
+                                        <td>{rental.dateReturned?.split('T')[0] ?? 'Not returned'}</td>
+                                        <td>{rental.status}</td>
+                                        {isAdmin && (
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleRemoveRental(
+                                                            user.userId,
+                                                            rental.rentalId
+                                                        )
+                                                    }
+                                                >
+                                                    Remove Rental
+                                                </button>
+                                            </td>
+                                        )}
+                                    </tr>
+                                )
+                            ))
+                        ) : (
+                            <tr key={user.userId}>
                                 <td>{user.userId}</td>
                                 <td>{user.firstName}</td>
                                 <td>{user.lastName}</td>
                                 <td>{user.userEmail}</td>
-                                <td>{rental.equipmentId}</td>
-                                <td>{rental.dateRented}</td>
-                                <td>{rental.dateReturned}</td>
-                                <td>{rental.status}</td>
-
-                                <td>
-                                    <button type="button" onClick={() => handleEdit(user)}> Edit User</button>
-                                    <button type="button" onClick={() => handleRemoveRental(user.userId, rental.equipmentId)}>Remove Rental</button>
-                                </td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>No rentals</td>
+                                {isAdmin && <td>-</td>}
                             </tr>
-                        ))}
+                        )
+                    ))}
                 </tbody>
             </table>
-
         </section>
-    )
-}
+    );
 
-export default UserInventory
+    }
+
+export default UserInventory;
+

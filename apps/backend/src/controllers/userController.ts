@@ -161,6 +161,49 @@ const updateUser = async (req: Request, res: Response): Promise<void> => {
     }
 };
 
+// Create a rental: admin access enforced by route middleware
+const createRental = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const userId = Number(req.params.userId);
+        const { equipmentId, dateRented } = req.body;
+
+        if (isNaN(userId) || !Number.isInteger(userId)) {
+            res.status(400).json({ message: "Invalid user ID." });
+            return;
+        }
+
+        if (!Number.isInteger(equipmentId) || equipmentId <= 0) {
+            res.status(400).json({ message: "Invalid equipment ID." });
+            return;
+        }
+
+        if (!dateRented || isNaN(Date.parse(dateRented))) {
+            res.status(400).json({ message: "A valid rental date is required." });
+            return;
+        }
+
+        const user = await userService.getUserById(userId);
+
+        if (!user) {
+            res.status(404).json({ message: "User not found." });
+            return;
+        }
+
+        const rental = await userService.createRental(
+            userId,
+            equipmentId,
+            dateRented
+        );
+
+        res.status(201).json(rental);
+    } catch (error) {
+        console.error("Error creating rental:", error);
+        res.status(500).json({
+            message: "Unable to create rental."
+        });
+    }
+};
+
 // Delete a rental: admin access enforced by route middleware
 const deleteRental = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -199,5 +242,6 @@ export default {
     getUserById,
     createUser,
     updateUser,
+    createRental,
     deleteRental
 };
