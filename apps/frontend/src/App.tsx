@@ -5,6 +5,7 @@ import EquipmentInventory from './components/equipment-inventory/EquipmentInvent
 import UserPage from './components/user-page/user-page';
 import { useEquipment } from './hooks/useEquipment';
 import useUsers from './hooks/useUser';
+import RenderReviews from './components/reviews/reviews';
         
 function App() {
 // Uses the custom hook to mange uses and connect the UI to the service.
@@ -77,6 +78,10 @@ const {
             />
 
         </Route>
+        <Route
+    path="reviews"
+    element={<RenderReviews equipment={equipment} />}
+      />
       </Routes>
     </>
   )
