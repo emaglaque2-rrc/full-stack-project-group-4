@@ -1,20 +1,11 @@
 import { z } from "zod";
 import type { Request, Response, NextFunction } from "express";
 
-// Validate rental information
-const rentalSchema = z.object({
-    equipmentId: z.number().int().positive(),
-    dateRented: z.string().date(),
-    dateReturned: z.string().date().nullable(),
-    status: z.string().min(1)
-});
-
-// Validate user information
+// Validate user profile information
 const userSchema = z.object({
     firstName: z.string().min(3, "First name must be at least 3 characters."),
-    lastName: z.string().min(2, "Last name must be at least 2 characters.").optional(),
-    userEmail: z.string().email("Please enter a valid email address."),
-    rentals: z.array(rentalSchema)
+    lastName: z.string().min(2, "Last name must be at least 2 characters.").nullable().optional(),
+    userEmail: z.string().email("Please enter a valid email address.")
 });
 
 // Validate create user request

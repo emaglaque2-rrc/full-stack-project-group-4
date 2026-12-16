@@ -8,6 +8,12 @@ import { clerkMiddleware } from "@clerk/express";
 
 const app = express();
 
+app.use((req, _res, next) => {
+  console.log("Incoming request:", req.method, req.url);
+  console.log("Request origin:", req.headers.origin);
+  next();
+});
+
 const frontendUrl = process.env.FRONTEND_URL;
 
 if (!frontendUrl) {

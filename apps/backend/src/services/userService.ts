@@ -31,6 +31,20 @@ export const userService = {
         return await userRepository.getById(userId);
     },
 
+    // Get user by Clerk ID
+    async getUserByClerkId(clerkUserId: string): Promise<User | null> {
+        return await userRepository.getByClerkId(clerkUserId);
+    },
+
+    // Create or update a user using Clerk ID
+    async upsertUserByClerkId(clerkUserId: string, userInput: Pick<UserInput, "firstName" | "lastName" | "userEmail">
+    ): Promise<User> {
+        return await userRepository.upsertByClerkId(
+            clerkUserId,
+            userInput
+        );
+    },
+
     // Create a new user
     async createUser(newUser: UserInput): Promise<User> {
         await validateUserEmail(newUser.userEmail);
@@ -54,6 +68,19 @@ export const userService = {
                 lastName: updatedUser.lastName,
                 userEmail: updatedUser.userEmail
             }
+        );
+    },
+
+    // admin to create a rental and assign equipment to a user 
+    async createRental(
+        userId: number,
+        equipmentId: number,
+        dateRented: string
+    ) {
+        return await userRepository.createRental(
+            userId,
+            equipmentId,
+            dateRented
         );
     },
 
