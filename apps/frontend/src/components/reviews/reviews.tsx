@@ -55,6 +55,7 @@ function RenderReviews({ equipment}: {equipment: Equipment[]}) {
   // call removeReview, passing the relevant review in
   // call deleteReview with the ID of the review, delete review 
   // call setReviewList with the updated review array
+  // cancel function if no token is found
   async function removeReview(review: Review) {
     const token = await getToken()
 
@@ -150,6 +151,7 @@ function RenderReviews({ equipment}: {equipment: Equipment[]}) {
               onChange={(e) => reviewForm.setFieldValue("product", e.target.value)}
             >
               <option value="">Select Equipment</option>
+              <option value="hardcoded">hardcoded</option>
               {equipment.map((equip) => (
                 <option key={equip.id} value={equip.name}>
                   {equip.name}
