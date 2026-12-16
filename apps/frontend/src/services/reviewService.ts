@@ -23,14 +23,14 @@ export function validateReview(review: Review): string {
   }
 
 export const reviewService = {
-    async addReview(review: Review): Promise<string> {
+    async addReview(review: Review, token:string): Promise<string> {
         const error = validateReview(review);
 
         if (error) {
             return error;
         }
 
-        await reviewRepository.createReview(review);
+        await reviewRepository.createReview(review, token);
         return "";
     },
 
@@ -42,7 +42,11 @@ export const reviewService = {
         return reviewRepository.getById(id);
     },
 
-    async deleteReview(id: number): Promise<boolean> {
-        return reviewRepository.removeReview(id);
+    async deleteReview(id: number, token:string): Promise<boolean> {
+        return reviewRepository.removeReview(id, token);
+    },
+
+    async getMyReviews(token: string): Promise<Review[]> {
+    return reviewRepository.getMyReviews(token);
     }
 };

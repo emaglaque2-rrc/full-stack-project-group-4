@@ -5,7 +5,7 @@ import type {Request,Response,NextFunction} from "express";
 import userRoutes from "./routes/userRoutes.js";
 import equipmentRoutes from "./routes/equipmentRoutes.js";
 import { clerkMiddleware } from "@clerk/express";
-
+import { reviewRoutes } from "./routes/reviewRoutes.js";
 const app = express();
 
 app.use((req, _res, next) => {
@@ -38,7 +38,7 @@ app.use(express.json());
 
 app.use("/api/users", userRoutes);
 app.use("/api/equipment", equipmentRoutes);
-
+app.use("/api/reviews", reviewRoutes);
 
 // Central error handler
 app.use((

@@ -1,4 +1,4 @@
-import type { Review } from "../../../../shared/types/review";
+import type {Review} from "../../../../shared/types/review"
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL;
 const endpoint = `${baseUrl}/api/reviews`;
@@ -28,11 +28,12 @@ export const reviewRepository = {
     return readJson<Review>(response);
   },
 
-  async createReview(review: Review): Promise<Review> {
+  async createReview(review: Review, token:string): Promise<Review> {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
       },
       body: JSON.stringify(review)
     });
@@ -41,9 +42,11 @@ export const reviewRepository = {
   },
 
   // call w/ id, use .filter to retrieve reviews, excluding review to be deleted
-  async removeReview(id: number): Promise<boolean> {
+  async removeReview(id: number, token:string): Promise<boolean> {
     const response = await fetch(`${endpoint}/${id}`, {
-      method: "DELETE"
+      method: "DELETE",
+      headers: {"Authorization": `Bearer ${token}`}
+      
     });
 
     if (response.status === 404) return false;
@@ -53,5 +56,17 @@ export const reviewRepository = {
     }
 
     return true;
+  },
+
+  async getMyReviews(token:string): Promise<Review[]> {
+    const response = await fetch(`${endpoint}/me`, {
+      headers: {Authorization: `Bearer ${token}`}
+    })
+
+    if (!response.ok) {
+      throw new Error("Failed to retrieve your reviews")
+    }
+
+    return response.json()
   }
 }

@@ -1,9 +1,10 @@
-import type { Review } from "../../../../../shared/types/review";
+import type {Review} from "../../../../../shared/types/review"
 import { useFormInput } from "../../hooks/useFormInput";
 import { useState, useEffect } from "react";
 import { reviewService } from "../../services/reviewService";
 import "./reviews.css";
 import type { Equipment } from "../../types/equipment";
+import { useAuth } from "@clerk/react";
 
 
 
@@ -12,15 +13,18 @@ function RenderReviews({ equipment}: {equipment: Equipment[]}) {
   const reviewForm = useFormInput({title: "", rating: 5, author: "", product: "", body: ""})
  
   const [reviewList, setReviewList] = useState<Review[]>([])
+  const {getToken, isSignedIn} = useAuth()
 
   useEffect(() => {
       reviewService.getReviews()
           .then(setReviewList)
           .catch(console.error)
-  }, [])
+  }, [isSignedIn])
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    const token = await getToken()
+    if (!token) return
     let currentDate = new Date().toISOString().split("T")[0];
     
     // create new review object using values grabbed from custom hook
@@ -36,7 +40,7 @@ function RenderReviews({ equipment}: {equipment: Equipment[]}) {
 
       // declare error as the return value of addReview (validateReview)
       // if there is an error, set the error message to that error, else call getAllReviews w/ new review
-      const error = await reviewService.addReview(review)
+      const error = await reviewService.addReview(review, token)
       if (error) {
         reviewForm.setErrorMessage(error)
         return
@@ -51,23 +55,41 @@ function RenderReviews({ equipment}: {equipment: Equipment[]}) {
   // call removeReview, passing the relevant review in
   // call deleteReview with the ID of the review, delete review 
   // call setReviewList with the updated review array
+  // cancel function if no token is found
   async function removeReview(review: Review) {
-    await reviewService.deleteReview(review.id)
-    setReviewList(await reviewService.getReviews())
+    const token = await getToken()
+
+    if(!token) return
+
+    await reviewService.deleteReview(review.id, token)
+
+    setReviewList(await reviewService.getMyReviews(token))
+  }
+
+  async function handleMyReviews() {
+    const token = await getToken()
+    if(!token) return
+
+    setReviewList(await reviewService.getMyReviews(token))
   }
 
   // ============== RENDER =============================
   // only major changes were updating the values within the object that the hook takes in, rather than updating
   // individual useState hooks
+
+  // op checks if isSignedIn == true, and only displays tags wrapped in it if the user is signed in
   return (
     <>
       <section className="review-container">
         <section className="review-display">
           <h2>Product Reviews</h2>
+          {isSignedIn && (<button onClick={handleMyReviews}>My Reviews</button>)}
+
+          <button onClick={async() => {setReviewList(await reviewService.getReviews())}}>All Reviews</button>
 
           {reviewList.map((review) => (
             <article key={review.id}>
-              <button onClick={() => removeReview(review)}>Delete</button>
+              {isSignedIn && (<button onClick={() => removeReview(review)}>Delete</button> )}
               <h3>
                 {review.title} | {review.rating}/10
               </h3>
@@ -79,7 +101,7 @@ function RenderReviews({ equipment}: {equipment: Equipment[]}) {
           ))}
         </section>
 
-        <form className="review-form" id="reviewForm" onSubmit={handleSubmit}>
+        {isSignedIn && (<form className="review-form" id="reviewForm" onSubmit={handleSubmit}>
           <section className="review-items">
             <h2>Leave a Review:</h2>
             <p id="validationError">{reviewForm.errorMessage}</p>
@@ -129,6 +151,7 @@ function RenderReviews({ equipment}: {equipment: Equipment[]}) {
               onChange={(e) => reviewForm.setFieldValue("product", e.target.value)}
             >
               <option value="">Select Equipment</option>
+              <option value="hardcoded">hardcoded</option>
               {equipment.map((equip) => (
                 <option key={equip.id} value={equip.name}>
                   {equip.name}
@@ -150,6 +173,7 @@ function RenderReviews({ equipment}: {equipment: Equipment[]}) {
             <button type="submit">Submit</button>
           </section>
         </form>
+        )}
       </section>
     </>
   );
