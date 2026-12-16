@@ -9,7 +9,7 @@ reviewRoutes.get("/", reviewController.getAllReviews);
 
 reviewRoutes.get("/:id", reviewController.getReviewById);
 
-reviewRoutes.get("/me", requireUser, reviewController.getUserReviews);
+reviewRoutes.get("/me", requireUser, reviewController.getMyReviews);
 
 reviewRoutes.post("/", requireUser, validateReviewBody, reviewController.addReview);
 

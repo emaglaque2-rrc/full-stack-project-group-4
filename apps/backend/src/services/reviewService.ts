@@ -1,5 +1,5 @@
 import {reviewRepository} from "../repositories/reviewRepository.js";
-import type { Review } from "../../../shared/types/review.js";
+import type { Review } from "../../../../shared/types/review.js";
 export const reviewService = {
 
     getAllReviews()  {
@@ -10,12 +10,16 @@ export const reviewService = {
         return reviewRepository.getById(id);
   },
 
-    async addReview(input: Review)  {
-        return reviewRepository.addReview(input);
+    async addReview(input: Review, clerkUserId: string)  {
+        return reviewRepository.addReview(input, clerkUserId);
   },
 
-    removeReview(id: number)  {
+    removeReview(id: number, clerkUserId: string)  {
         return reviewRepository.removeReview(id);
-  }
+  },
+
+  async getReviewsByUserId(clerkUserId: string) {
+    return reviewRepository.getReviewsByUserId(clerkUserId);
+}
 
 }
