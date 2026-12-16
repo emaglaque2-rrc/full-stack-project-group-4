@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { equipmentService } from '../services/equipmentService';
 import type { Equipment, NewEquipment } from '../types/equipment';
+import { useAuth } from '@clerk/react';
 
 /**
  * Manages the equipment collection displayed by React.
@@ -24,9 +25,22 @@ import type { Equipment, NewEquipment } from '../types/equipment';
  * Returns whether deletion succeeded.
  */
 export function useEquipment() {
+    const { getToken } = useAuth();
+
     const [equipment, setEquipment] = useState<Equipment[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [errorMessage, setErrorMessage] = useState<string>('');
+
+    // Retrieves the current Clerk session token for protected requests.
+    async function getRequiredToken(): Promise<string> {
+        const token = await getToken();
+
+        if (!token) {
+            throw new Error("You must be logged in.")
+        }
+
+        return token;
+    }
 
     /**
      * Loads the initial equipment collection when this hook instance mounts.
@@ -92,8 +106,10 @@ export function useEquipment() {
      * state update, or rejects if the service operation fails.
      */
     async function addEquipment(input: NewEquipment): Promise<void> {
+        const token = await getRequiredToken();
+
         const createdEquipment = 
-            await equipmentService.addEquipment(input);
+            await equipmentService.addEquipment(input, token);
 
         setEquipment((currentEquipment) => [
             ...currentEquipment,
@@ -121,7 +137,9 @@ export function useEquipment() {
         setErrorMessage('');
 
         try {
-            await equipmentService.removeEquipment(id);
+            const token = await getRequiredToken();
+
+            await equipmentService.removeEquipment(id, token);
 
             setEquipment((currentEquipment) =>
                 currentEquipment.filter((item) => item.id !== id)
