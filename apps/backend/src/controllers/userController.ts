@@ -1,7 +1,8 @@
 import type { Request, Response } from "express";
+import { getAuth } from "@clerk/express";
 import { userService } from "../services/userService.js";
 
-// Get all users
+// Get all users: admin access enforced by route middleware
 const getAllUsers = async (req: Request, res: Response): Promise<void> => {
     try {
         const users = await userService.getAllUsers();
@@ -14,9 +15,16 @@ const getAllUsers = async (req: Request, res: Response): Promise<void> => {
     }
 };
 
-// Get user by ID
+// Get user by ID: users can only access their own information
 const getUserById = async (req: Request, res: Response): Promise<void> => {
     try {
+        const { userId: clerkUserId } = getAuth(req);
+
+        if (!clerkUserId) {
+            res.status(401).json({ message: "Unauthorized. Please sign in." });
+            return;
+        }
+
         const userId = Number(req.params.id);
 
         if (isNaN(userId)) {
@@ -24,41 +32,84 @@ const getUserById = async (req: Request, res: Response): Promise<void> => {
             return;
         }
 
-        const user = await userService.getUserById(userId);
+        const currentUser = await userService.getUserByClerkId(clerkUserId);
 
-        if (!user) {
+        if (!currentUser) {
             res.status(404).json({ message: "User not found." });
             return;
         }
 
-        res.status(200).json(user);
+        if (currentUser.userId !== userId) {
+            res.status(403).json({
+                message: "You are not authorized to view this user."
+            });
+            return;
+        }
+
+        res.status(200).json(currentUser);
     } catch (error) {
+        console.error("Error retrieving user:", error);
         res.status(500).json({
             message: "Error retrieving user."
         });
     }
 };
 
-// Create user
+// Create or update user using Clerk ID
 const createUser = async (req: Request, res: Response): Promise<void> => {
     try {
-        const newUser = await userService.createUser(req.body);
+        const { userId: clerkUserId } = getAuth(req);
 
-        res.status(201).json(newUser);
-    } catch (error) {
-        if (error instanceof Error &&
-            error.message.includes("already exists")) {
-            res.status(409).json({ message: error.message });
+        if (!clerkUserId) {
+            res.status(401).json({ message: "Unauthorized. Please sign in." });
             return;
         }
 
-        res.status(500).json({ message: "Error creating user." });
+        const { firstName, lastName, userEmail } = req.body;
+
+        if (!firstName || !userEmail) {
+            res.status(400).json({
+                message: "First name and email are required."
+            });
+            return;
+        }
+
+        const user = await userService.upsertUserByClerkId(clerkUserId, {
+            firstName,
+            lastName: lastName ?? null,
+            userEmail
+        });
+
+        res.status(200).json(user);
+    } catch (error) {
+        console.error("Error creating or updating user:", error);
+
+        if (
+            error instanceof Error &&
+            error.message.includes("Unique constraint")
+        ) {
+            res.status(409).json({
+                message: "A user with this email already exists."
+            });
+            return;
+        }
+
+        res.status(500).json({
+            message: "Error creating or updating user."
+        });
     }
 };
 
-// Update user
+// Update user: users can only update their own information
 const updateUser = async (req: Request, res: Response): Promise<void> => {
     try {
+        const { userId: clerkUserId } = getAuth(req);
+
+        if (!clerkUserId) {
+            res.status(401).json({ message: "Unauthorized. Please sign in." });
+            return;
+        }
+
         const userId = Number(req.params.id);
 
         if (isNaN(userId)) {
@@ -66,45 +117,69 @@ const updateUser = async (req: Request, res: Response): Promise<void> => {
             return;
         }
 
-        const updatedUser = {
-            ...req.body,
-            userId
-        };
+        const currentUser = await userService.getUserByClerkId(clerkUserId);
 
-        const user = await userService.updateUser(updatedUser);
-
-        if (!user) {
+        if (!currentUser) {
             res.status(404).json({ message: "User not found." });
             return;
         }
 
-        res.status(200).json(user);
+        if (currentUser.userId !== userId) {
+            res.status(403).json({
+                message: "You are not authorized to update this user."
+            });
+            return;
+        }
+
+        const updatedUser = await userService.updateUser({
+            userId: currentUser.userId,
+            firstName: req.body.firstName,
+            lastName: req.body.lastName,
+            userEmail: req.body.userEmail
+        });
+
+        if (!updatedUser) {
+            res.status(404).json({ message: "User not found." });
+            return;
+        }
+
+        res.status(200).json(updatedUser);
     } catch (error) {
-        if (error instanceof Error &&
-            error.message.includes("already uses")) {
+        console.error("Error updating user:", error);
+
+        if (
+            error instanceof Error &&
+            error.message.includes("already exists")
+        ) {
             res.status(409).json({ message: error.message });
             return;
         }
 
-        res.status(500).json({ message: "Error updating user." });
+        res.status(500).json({
+            message: "Error updating user."
+        });
     }
 };
 
-// Delete a rental
+// Delete a rental: admin access enforced by route middleware
 const deleteRental = async (req: Request, res: Response): Promise<void> => {
     try {
         const userId = Number(req.params.userId);
         const rentalId = Number(req.params.rentalId);
 
         if (isNaN(userId) || isNaN(rentalId)) {
-            res.status(400).json({ message: "Invalid user or rental ID." });
+            res.status(400).json({
+                message: "Invalid user or rental ID."
+            });
             return;
         }
 
         const result = await userService.deleteRental(userId, rentalId);
 
         if (!result) {
-            res.status(404).json({ message: "User or rental not found." });
+            res.status(404).json({
+                message: "User or rental not found."
+            });
             return;
         }
 
@@ -112,7 +187,10 @@ const deleteRental = async (req: Request, res: Response): Promise<void> => {
             message: "Rental deleted successfully."
         });
     } catch (error) {
-        res.status(500).json({ message: "Error deleting rental." });
+        console.error("Error deleting rental:", error);
+        res.status(500).json({
+            message: "Error deleting rental."
+        });
     }
 };
 

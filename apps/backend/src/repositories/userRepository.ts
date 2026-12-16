@@ -30,6 +30,49 @@ export const userRepository = {
         });
     },
 
+    //get user by clerk id
+    async getByClerkId(clerkUserId: string) {
+        return await prisma.user.findUnique({
+            where: { clerkUserId },
+            include: {
+                rentals:{
+                    include: {
+                        items: true,
+                    },
+                },
+            },
+        });
+    },
+
+    // update user using clerk id
+    async upsertByClerkId(
+        clerkUserId: string,
+        input: Pick<UserInput, "firstName" | "lastName" | "userEmail">
+    ) {
+        return await prisma.user.upsert({
+            where: { clerkUserId },
+            update: {
+                firstName: input.firstName,
+                lastName: input.lastName,
+                userEmail: input.userEmail,
+            },
+            create: {
+                clerkUserId,
+                firstName: input.firstName,
+                lastName: input.lastName,
+                userEmail: input.userEmail,
+            },
+            include: {
+                rentals: {
+                    include: {
+                        items: true,
+                    },
+                },
+            },
+        });
+    },
+
+
     async add(input: UserInput) {
         return await prisma.user.create({
             data: {
@@ -86,6 +129,7 @@ export const userRepository = {
         });
     },
 
+    // delete a rental for a specific user
     async deleteRental(userId: number, rentalId: number) {
         const result = await prisma.rental.deleteMany({
             where: {
