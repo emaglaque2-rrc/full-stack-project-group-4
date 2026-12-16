@@ -24,6 +24,12 @@ model Review {
   rating        Int
   datePosted    String
   dateUpdated   String?
+  
+  // Optionally track the user who submitted the review.
+  userId        Int?
+  user          User? @relation(fields: [userId], references: [userId], onDelete: SetNull)
+
+  @@index([userId])
 }
 
 
@@ -38,21 +44,34 @@ model Equipment {
   condition     String
   location      String
   picture       String
+  
+  //optionally track the admin who created the equipment
+  createdById   Int?
+  createdBy   User? @relation(fields: [createdById], references: [userId], onDelete: SetNull)
 
   // One equipment entry can appear in multiple rental items.
   rentalItems   RentalItem[]
+  
+  @@index([createdById])
 }
 
 // Store user details separately from their rental records.
 model User {
   userId        Int       @id @default(autoincrement())
+  clerkUserId   String?   @unique
   firstName     String
   lastName      String?
   userEmail     String    @unique
 
   // One user can have multiple rentals.
   rentals       Rental[]
+  
+  // Reverse relationships for equipment and reviews
+  createdEquipment Equipment[]
+  reviews           Review[]
+
 }
+
 
 // Store details that apply to the rental as a whole.
 model Rental {

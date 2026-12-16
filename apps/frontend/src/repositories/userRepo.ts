@@ -1,97 +1,93 @@
-import userData from '../data/user-info.json'
 import type { User } from '../types/user'
 
-// This manages user data using the JSON test data.
-//The service calls these methods to retrieve or update user records
-let users: User[] = userData.map((user) => ({
-    ...user,
-    rentals: user.rentals.map((rental) => ({
-        ...rental
-    })),
-}));
+const baseUrl = import.meta.env.VITE_API_BASE_URL;
+const endpoint = `${baseUrl}/api/users`;
+
+async function readJson<T>(response:Response): Promise<T> {
+    if (!response.ok) {
+        throw new Error(`API error:${response.status}`);
+    }
+
+    return (await response.json()) as T;
+}
 
 export const userRepository = {
     //Gets all users
-    async getUsers(): Promise<User[]> {
-        return users.map((user) => ({
-            ...user,
-            rentals: user.rentals.map((rental) => ({
-                ...rental
-            })),
-        }));
+    async getUsers(token:string): Promise<User[]> {
+        const response = await fetch(endpoint, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            },
+        });
+
+        return await readJson<User[]>(response);
     },
 
     //Gets user by Id
-    async getUserById(userId: User['userId']): Promise<User | undefined> {
-        const user = users.find((user) =>
-            String(user.userId) === String(userId)
-        );
+    async getUserById(userId: User['userId'], token: string): Promise<User | undefined> {
+        const response = await fetch(`${endpoint}/${userId}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
 
-        if (!user) {
+        if (response.status === 404) {
             return undefined;
         }
 
-        return {
-            ...user,
-            rentals: user.rentals.map((rental) => ({
-                ...rental
-            })),
-        };
+        return await readJson<User>(response);
     },
 
-    // Creates a new user
-    async createUser(newUser: User): Promise<User[]>{
-        users = [
-            ...users,
-            {
-                ...newUser,
-                rentals: newUser.rentals.map((rental) => ({
-                    ...rental
-                })),
+    //Create a new user
+    async createUser(newUser: User, token: string): Promise<User[]> {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
             },
-        ];
-
-        return this.getUsers();
-    },
-
-    //Updates an existing user
-    async updateUser(updatedUser: User): Promise<User[]> {
-        users = users.map((user) => {
-            if(String(user.userId) === String(updatedUser.userId)) {
-                return {
-                    ...updatedUser,
-                    rentals: updatedUser.rentals.map((rental) => ({
-                        ...rental
-                    })),
-                };
-            }
-
-            return user;
+            body: JSON.stringify(newUser),
         });
 
-        return this.getUsers();
+        await readJson<User>(response);
+        return this.getUsers(token);
     },
 
-    //Deletes one rental from a user's list
-    async deleteRental(
-        userId: User['userId'],
-        equipmentId: number
-    ): Promise<User[]> {
-        users = users.map((user) => {
-            if (String(user.userId) === String(userId)) {
-                return {
-                    ...user,
-                    rentals: user.rentals.filter(
-                        (rental) => rental.equipmentId !== equipmentId
-                    ),
-                };
-            }
-
-            return user;
+    //Update user by Id
+    async updateUser(updatedUser: User, token: string): Promise<User[]> {
+        const response = await fetch(`${endpoint}/${updatedUser.userId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+                firstName: updatedUser.firstName,
+                lastName: updatedUser.lastName,
+                userEmail: updatedUser.userEmail,
+            }),
         });
 
-        return this.getUsers();
-    }
-}
+        await readJson<User>(response);
+        return this.getUsers(token);
+    },
 
+    //Delete a user's rental
+    async deleteRental(userId: User["userId"],rentalId: number,token: string): Promise<User[]> {
+        const response = await fetch(
+            `${endpoint}/${userId}/rentals/${rentalId}`,
+            {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        );
 
+        if (!response.ok) {
+            throw new Error(`API error: ${response.status}`);
+        }
+
+        return this.getUsers(token);
+    },
+};
