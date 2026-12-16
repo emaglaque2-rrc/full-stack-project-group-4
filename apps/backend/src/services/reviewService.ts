@@ -15,7 +15,7 @@ export const reviewService = {
   },
 
     removeReview(id: number, clerkUserId: string)  {
-        return reviewRepository.removeReview(id);
+        return reviewRepository.removeReview(id, clerkUserId);
   },
 
   async getReviewsByUserId(clerkUserId: string) {
