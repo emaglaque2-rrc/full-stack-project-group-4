@@ -76,18 +76,45 @@ The project will have ***3*** main components:
 | Individual Component Styling | Edraque, Zalak, Seth |
 | Project README | Edraque |
 
-## Local Development — Sprint 4
+## Local Setup
 
-The frontend and backend are TypeScript applications managed as npm
-workspaces. Run the following commands from the repository root.
+Red River Rentals uses a monorepo structure with npm workspaces.
+The frontend and backend are separate TypeScript applications that
+communicate through an Express REST API.
 
-### Install dependencies
+### Prerequisites
+
+Ensure the following are installed before running the application locally:
+
+- Node.js (v24 LTS recommended)
+- npm
+- Git
+- Docker Desktop
+
+Docker Desktop must be running to start the local PostgreSQL database.
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/emaglaque2-rrc/full-stack-project-group-4.git
+cd full-stack-project-group-4
+```
+
+### Install Dependencies
+
+From the repository root, run:
 
 ```bash
 npm ci
 ```
 
-Both applications use the root `package-lock.json`.
+This installs the dependencies for both applications using the shared
+root `package-lock.json`.
+
+| Application | Directory | Workspace |
+| --- | --- | --- |
+| Frontend | `apps/frontend` | `@rrr/frontend` |
+| Backend | `apps/backend` | `@rrr/backend` |
 
 ### Run both applications
 
