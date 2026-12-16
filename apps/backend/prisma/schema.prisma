@@ -17,6 +17,7 @@ datasource db {
 
 model Review {
   id            BigInt @id
+  userId        Int?
   title         String
   author        String
   product       String

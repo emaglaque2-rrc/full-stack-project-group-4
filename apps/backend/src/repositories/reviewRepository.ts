@@ -1,6 +1,6 @@
-import type {Review} from "../../../shared/types/review.js"
+import type {Review} from "../../../../shared/types/review.js"
 import {prisma} from '../db/prisma.js'
-import type {Review as DbReview} from "../generated/prisma/client.js"
+import type {Review as DbReview} from "../../generated/prisma/client.js"
 
 
 
@@ -54,6 +54,15 @@ export const reviewRepository = {
       where: {id: BigInt(id) },
     });
     return toReview(review);
+  }
+
+  // filter reviews that contain a specific user id
+  async getByUserId(userId: string) {
+    const reviews = await prisma.review.findMany({
+      where: { userId }
+    })
+
+    return reviews.map(toReview)
   }
 }
 
