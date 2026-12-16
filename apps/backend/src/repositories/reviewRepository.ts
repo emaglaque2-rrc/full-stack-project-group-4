@@ -1,6 +1,6 @@
-import type {Review} from "../../../shared/types/review.js"
+import type {Review} from "../../../../shared/types/review.js"
 import {prisma} from '../db/prisma.js'
-import type {Review as DbReview} from "../generated/prisma/client.js"
+import type { Review as DbReview } from "../../generated/prisma/client.js";
 
 
 
