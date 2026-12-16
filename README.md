@@ -252,41 +252,85 @@ npx prisma db seed --config prisma7.config.ts
 cd ../..
 ```
 
-### Run both applications
+### Running the Application
+
+Ensure Docker Desktop is running and the database setup is complete.
+
+#### Run Both Applications
+
+From the repository root, run:
 
 ```bash
 npm run dev
 ```
 
-- Frontend: http://localhost:5173
-- Backend users endpoint: http://localhost:3000/api/user
+This starts both development servers concurrently.
 
-Press Ctrl+C to stop both applications.
+| Application | URL |
+| --- | --- |
+| Frontend | http://localhost:xxxx |
+| Backend | http://localhost:xxxx |
+| Equipment API | http://localhost:xxx/api/equipment |
 
-### Run an application separately
+#### Run Applications Separately
+
+To start either application independently, run the corresponding
+command from the repository root in separate terminals.
+
+Frontend:
 
 ```bash
 npm run dev -w @rrr/frontend
+```
+
+Backend:
+
+```bash
 npm run dev -w @rrr/backend
 ```
 
-Run each command in its own terminal when starting both separately.
+#### Verify the Application
 
-### Build the frontend
+- Open the frontend and confirm that the equipment inventory loads.
+- Access the equipment API and confirm that it returns a JSON response.
+- Register or sign in using Clerk and verify that the account menu appears.
+- Sign out and confirm that guest functionality remains available.
+
+#### Build the Frontend
 
 ```bash
 npm run build -w @rrr/frontend
 ```
 
-This checks the frontend TypeScript projects and generates the production
-files in `apps/frontend/dist/`.
+This checks the frontend TypeScript configuration and generates
+production files in `apps/frontend/dist/`.
 
-### Current data storage
+### Stopping the Application
 
-The applications currently use temporary data. Database integration and
-persistence will be completed in subsequent Sprint 4 requirements.
+Press `Ctrl+C` to stop the development servers.
 
-## CORS Configuration — Sprint 4
+To stop the PostgreSQL container, run:
+
+```bash
+docker compose stop
+```
+
+Database records are preserved in the Docker volume.
+
+### Subsequent Development Sessions
+
+Once the initial setup is complete, start Docker Desktop and run
+the following commands from the repository root:
+
+```bash
+docker compose up -d
+npm run dev
+```
+
+After pulling changes that introduce new dependencies or database
+migrations, repeat the relevant installation and Prisma setup steps.
+
+## CORS Configuration
 
 The backend uses Express's `cors` middleware. The allowed frontend origin
 is read from `FRONTEND_URL` in the developer's local backend `.env` file.
