@@ -142,7 +142,7 @@ Create `apps/backend/.env` with the following variables:
 ```env
 PORT=XXX
 FRONTEND_URL=http://XXX
-DATABASE_URL=postgresql://XXX:XXX@XX:XXXX/XXX
+DATABASE_URL=postgresql://<username>:<password>@localhost:<port>/<database>
 CLERK_PUBLISHABLE_KEY=pk_test_your_key
 CLERK_SECRET_KEY=sk_test_your_key
 ```
@@ -165,6 +165,92 @@ authentication enabled.
 - Use the same publishable key for both applications.
 - Keep the secret key exclusively in the backend `.env` file.
 - Restart both development servers after modifying environment variables.
+
+### Database Setup
+
+Red River Rentals uses PostgreSQL 16 through Docker Compose. Each
+developer runs their own local database using the shared
+`docker-compose.yml` file.
+
+#### Start PostgreSQL
+
+Ensure Docker Desktop is running. From the repository root, run:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+#### Local Database Configuration
+
+The PostgreSQL configuration is defined in the root `docker-compose.yml`
+file. Ensure that the `DATABASE_URL` in `apps/backend/.env` matches
+the configured database credentials and port.
+
+#### Verify Database Connection
+
+Run the following command from the repository root:
+
+```bash
+docker compose exec database psql -U user -d user_database -c "SELECT current_database(), current_user;"
+```
+
+A successful connection should return the current database name
+and PostgreSQL user.
+
+### Prisma Setup
+
+Prisma manages database access, schema migrations, and client generation.
+
+From the repository root, navigate to the backend directory:
+
+```bash
+cd apps/backend
+```
+
+#### Validate the Schema
+
+```bash
+npx prisma validate --config prisma7.config.ts
+```
+
+#### Apply Existing Migrations
+
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
+```
+
+This applies pending migrations from the `prisma/migrations` directory
+to the local PostgreSQL database.
+
+#### Generate Prisma Client
+
+```bash
+npx prisma generate --config prisma7.config.ts
+```
+
+The generated client is stored in `apps/backend/generated/prisma`
+and is ignored by Git. Regenerate the client after pulling changes
+to the Prisma schema.
+
+#### Seed the Database (Optional)
+
+To populate the local database with sample data, run:
+
+```bash
+npx prisma db seed --config prisma7.config.ts
+```
+
+> [!WARNING]
+> Seeding deletes and replaces existing equipment, users, rentals,
+> and rental items. Only run this command when initializing or
+> intentionally resetting local development data.
+
+#### Return to the Repository Root
+
+```bash
+cd ../..
+```
 
 ### Run both applications
 
@@ -199,118 +285,6 @@ files in `apps/frontend/dist/`.
 
 The applications currently use temporary data. Database integration and
 persistence will be completed in subsequent Sprint 4 requirements.
-
-## Development Database — Sprint 4
-
-Each developer runs a separate local PostgreSQL database using the
-shared root `docker-compose.yml`. Docker Desktop must be running.
-
-### Start PostgreSQL
-
-From the repository root:
-
-```bash
-docker compose up -d
-docker compose ps
-```
-
-### Verify the database
-
-```bash
-docker compose exec database psql -U user -d user_database -c "SELECT current_database(), current_user;"
-```
-
-Expected result: database `user_database`, user `user`.
-
-### Local connection details
-
-- Host: `localhost`
-- Port: `5433`
-- Database: `user_database`
-- Username: `user`
-- Password: `password`
-
-These credentials are for local development. Docker maps host port 5433 to PostgreSQL's internal port 5432.
-This avoids a conflict with a locally installed PostgreSQL server.
-
-### Stop PostgreSQL
-
-```bash
-docker compose stop
-```
-
-Database files are stored in the named `postgres_data` volume and
-remain when the container stops. Start it again with `docker compose up -d`.
-
-Each developer's data is independent. The team will share Prisma models,
-migrations, and seed code through Git.
-
-## Prisma Setup — Sprint 4
-
-After installing dependencies with `npm ci`, start PostgreSQL from
-the repository root:
-
-```bash
-docker compose up -d
-```
-
-### Configure the Backend Environment
-
-Create `apps/backend/.env` locally with these variables:
-
-- `PORT`: the Express server port.
-- `FRONTEND_URL`: the frontend origin allowed by CORS.
-- `DATABASE_URL`: the PostgreSQL connection string for your local database.
-
-Use your local database configuration to supply the values. The shared
-Docker configuration exposes PostgreSQL on host port (secret :D)
-
-The `.env` file is ignored by Git and must remain uncommitted.
-
-### Validate the Schema and Generate Prisma Client
-
-From the repository root:
-
-```bash
-cd apps/backend
-npx prisma validate --config prisma7.config.ts
-npx prisma generate --config prisma7.config.ts
-cd ../..
-```
-
-The generated client is stored in `apps/backend/generated/prisma`
-and is ignored by Git. Generate it during initial setup and regenerate
-it after Prisma schema changes.
-
-Client generation creates application code; database migrations are
-handled separately.
-
-### Shared Prisma Client
-
-Backend database access uses the client exported from
-`apps/backend/src/db/prisma.ts`. Import this shared instance rather
-than creating a separate client for each resource.
-
-### Apply Development Migrations
-
-From `apps/backend`:
-
-```bash
-npx prisma migrate dev
-npx prisma generate
-```
-
-### Reset Development Equipment Data
-
-From `apps/backend`:
-
-```bash
-npx prisma db seed
-```
-
-This replaces the Equipment table's contents with the records in
-`prisma/data/equipment.json`. Run it when intentionally restoring
-development fixtures. Normal application startup does not run the seed.
 
 ## CORS Configuration — Sprint 4
 
