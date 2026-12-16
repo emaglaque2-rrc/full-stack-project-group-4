@@ -116,6 +116,56 @@ root `package-lock.json`.
 | Frontend | `apps/frontend` | `@rrr/frontend` |
 | Backend | `apps/backend` | `@rrr/backend` |
 
+### Environment Configuration
+
+Both applications require a local `.env` file. These files are ignored
+by Git and should never be committed to the repository.
+
+#### Frontend
+
+Create `apps/frontend/.env` with the following variables:
+
+```env
+VITE_API_BASE_URL=http://XXX
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_your_key
+```
+
+| Variable | Description |
+| --- | --- |
+| VITE_API_BASE_URL | Base URL used to communicate with the Express API. |
+| VITE_CLERK_PUBLISHABLE_KEY | Initializes Clerk authentication on the frontend. |
+
+#### Backend
+
+Create `apps/backend/.env` with the following variables:
+
+```env
+PORT=XXX
+FRONTEND_URL=http://XXX
+DATABASE_URL=postgresql://XXX:XXX@XX:XXXX/XXX
+CLERK_PUBLISHABLE_KEY=pk_test_your_key
+CLERK_SECRET_KEY=sk_test_your_key
+```
+
+| Variable | Description |
+| --- | --- |
+| PORT | Port used by the Express server. |
+| FRONTEND_URL | Allowed frontend origin for CORS and Clerk authentication. |
+| DATABASE_URL | PostgreSQL connection string matching the local Docker configuration. |
+| CLERK_PUBLISHABLE_KEY | Identifies the Clerk application used by the backend. |
+| CLERK_SECRET_KEY | Server-side key used by Clerk for backend authentication. |
+
+#### Clerk Configuration
+
+The project uses a shared Clerk development instance with email
+authentication enabled.
+
+- Obtain the development API keys from the project maintainer.
+- Replace the placeholder values with the corresponding Clerk keys.
+- Use the same publishable key for both applications.
+- Keep the secret key exclusively in the backend `.env` file.
+- Restart both development servers after modifying environment variables.
+
 ### Run both applications
 
 ```bash
