@@ -40,7 +40,6 @@ function EquipmentInventory({
         })
         : equipment;
 
-
     return(
         <section className="equipment-inventory">
             <h2>Equipment Inventory</h2>

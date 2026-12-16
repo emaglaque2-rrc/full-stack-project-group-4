@@ -1,69 +1,99 @@
-import userData from '../data/userData.json' with { type: 'json' };
-import type { User } from '../types/users.js';
+import { prisma } from "../db/prisma.js";
+import type { UserInput } from "../types/users.js";
 
-//This is temporary in memory data 
-let users: User[] = userData as User[];
+export const userRepository = {
+    async getAllUsers() {
+        return await prisma.user.findMany({
+            include: {
+                rentals: {
+                    include: {
+                        items: true,
+                    },
+                },
+            },
+            orderBy: {
+                userId: "asc",
+            },
+        });
+    },
 
-//Get all users
-const getAllUsers = async (): Promise<User[]> => {
-    return users;
-}   
+    async getById(userId: number) {
+        return await prisma.user.findUnique({
+            where: { userId },
+            include: {
+                rentals: {
+                    include: {
+                        items: true,
+                    },
+                },
+            },
+        });
+    },
 
-//Get user by id
-const getUserById = async (userId: number): Promise<User | undefined> => {
-    return users.find(user => user.userId === userId);
-}   
+    async add(input: UserInput) {
+        return await prisma.user.create({
+            data: {
+                firstName: input.firstName,
+                lastName: input.lastName,
+                userEmail: input.userEmail,
+                rentals: {
+                    create: input.rentals.map((rental) => ({
+                        dateRented: new Date(rental.dateRented),
+                        dateReturned: rental.dateReturned
+                            ? new Date(rental.dateReturned)
+                            : null,
+                        status: rental.status,
+                        items: {
+                            create: rental.items.map((item) => ({
+                                equipmentId: item.equipmentId,
+                                quantity: item.quantity,
+                            })),
+                        },
+                    })),
+                },
+            },
+            include: {
+                rentals: {
+                    include: {
+                        items: true,
+                    },
+                },
+            },
+        });
+    },
 
-//Add new user
-const createUser = async (newUser: Omit<User, 'userId'>): Promise<User> => {
-    const newUserId = users.length > 0 ? Math.max(...users.map(user => user.userId)) + 1 : 1;
-    const user: User = { 
-        userId: newUserId,
-        ...newUser  
-     };
-    users.push(user);
-    return user;
-}
+    async update(userId: number, input: Partial<UserInput>) {
+        return await prisma.user.update({
+            where: { userId },
+            data: {
+                ...(input.firstName !== undefined && {
+                    firstName: input.firstName,
+                }),
+                ...(input.lastName !== undefined && {
+                    lastName: input.lastName,
+                }),
+                ...(input.userEmail !== undefined && {
+                    userEmail: input.userEmail,
+                }),
+            },
+            include: {
+                rentals: {
+                    include: {
+                        items: true,
+                    },
+                },
+            },
+        });
+    },
 
-//Update user by id
-const updateUser = async (updateUser: User): Promise<User | undefined> => {
-    const index = users.findIndex(user => user.userId === updateUser.userId);
-    
-    if (index !== -1) {
-        return undefined;
-    }
-    users[index] = updateUser;
-    return users[index];
+    async deleteRental(userId: number, rentalId: number) {
+        const result = await prisma.rental.deleteMany({
+            where: {
+                rentalId,
+                userId,
+            },
+        });
 
-};
-
-//Delete user by id
-const deleteRental = async (userId: number, rentalId: number): Promise<User | undefined> => {
-    const user = users.find(user => user.userId === userId);
-
-    if (!user) {
-        return undefined;
-    }
-
-    const rentalExists = user.rentals.some(
-        rental => rental.rentalId === rentalId
-    );
-
-    if (!rentalExists) {
-        return undefined;
-    }
-
-    user.rentals = user.rentals.filter(
-        rental => rental.rentalId !== rentalId
-    );
-
-    return user;
-};
-
-export default {
-    getAllUsers,
-    getUserById,
-    createUser,
-    updateUser,
-    deleteRental
+        return result.count > 0;
+    },
 };

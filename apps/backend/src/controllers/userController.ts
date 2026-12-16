@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import userService from "../services/userService.js";
+import { userService } from "../services/userService.js";
 
 // Get all users
 const getAllUsers = async (req: Request, res: Response): Promise<void> => {
@@ -7,6 +7,7 @@ const getAllUsers = async (req: Request, res: Response): Promise<void> => {
         const users = await userService.getAllUsers();
         res.status(200).json(users);
     } catch (error) {
+        console.error("Error retrieving users:", error);
         res.status(500).json({
             message: "Error retrieving users."
         });
@@ -100,14 +101,16 @@ const deleteRental = async (req: Request, res: Response): Promise<void> => {
             return;
         }
 
-        const user = await userService.deleteRental(userId, rentalId);
+        const result = await userService.deleteRental(userId, rentalId);
 
-        if (!user) {
+        if (!result) {
             res.status(404).json({ message: "User or rental not found." });
             return;
         }
 
-        res.status(200).json(user);
+        res.status(200).json({
+            message: "Rental deleted successfully."
+        });
     } catch (error) {
         res.status(500).json({ message: "Error deleting rental." });
     }
