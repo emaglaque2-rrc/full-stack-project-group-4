@@ -112,12 +112,12 @@ export const equipmentService = {
      * Normalize and validate input before requesting equipment creation.
      * Return the saved record, including its database-generated ID.
      */
-    async addEquipment(input: NewEquipment): Promise<Equipment> {
+    async addEquipment(input: NewEquipment, token: string): Promise<Equipment> {
         const normalizedInput = normalizeEquipment(input);
 
         validateEquipment(normalizedInput);
 
-        return equipmentRepository.create(normalizedInput);
+        return equipmentRepository.create(normalizedInput, token);
     },
 
     /**
@@ -152,10 +152,10 @@ export const equipmentService = {
      * Removes equipment after validating its ID.
      * Rejects an ID that does not exist.
      */
-    async removeEquipment(id: number): Promise<void> {
+    async removeEquipment(id: number, token: string): Promise<void> {
         validateEquipmentId(id);
 
-        const removed = await equipmentRepository.delete(id);
+        const removed = await equipmentRepository.delete(id, token);
 
         if (!removed) {
             throw new Error('Equipment not found.');

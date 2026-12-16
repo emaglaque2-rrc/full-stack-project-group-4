@@ -39,9 +39,13 @@ export const equipmentRepository = {
     },
 
     // Insert equipment and let the database generate its ID.
-    async add(input: NewEquipment): Promise<EquipmentRecord> {
+    // Also Associate it with its creator.
+    async add(input: NewEquipment, createdById: number): Promise<EquipmentRecord> {
         return prisma.equipment.create({
-            data: input
+            data: {
+                ...input,
+                createdById
+            }
         });
     },
 

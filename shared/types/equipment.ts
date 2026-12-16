@@ -18,6 +18,8 @@ export interface Equipment {
     condition: string;
     location: string;
     picture: string;
+    // Administrator who created the equipment, if associated.
+    createdById?: number | null;
 }
 
 // Fields stored in the Equipment table.
@@ -26,4 +28,4 @@ export type EquipmentRecord =
 
 // Fields accepted when creating or updating equipment.
 export type NewEquipment =
-    Omit<Equipment, "id" | "availableQuantity">;
+    Omit<Equipment, "id" | "availableQuantity" | "createdById">;

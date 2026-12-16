@@ -4,6 +4,7 @@ import {
     validateEquipmentId,
     validateEquipmentBody
 } from "../validations/equipmentValidation.js";
+import { requireAdmin } from "../middleware/requireAdmin.js";
 
 const router = Router();
 
@@ -21,15 +22,19 @@ router.get(
 );
 
 // Validate equipment data before creating a database record.
+// Only authenticated users with admin privileges can add new equipment.
 router.post(
   "/",
+  requireAdmin,
   validateEquipmentBody,
   equipmentController.add
 );
 
 // Validate the equipment ID before deleting the record.
+// Only authenticated users with admin privileges can delete equipment.
 router.delete(
   "/:id",
+  requireAdmin,
   validateEquipmentId,
   equipmentController.remove
 );
