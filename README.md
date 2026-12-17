@@ -76,166 +76,261 @@ The project will have ***3*** main components:
 | Individual Component Styling | Edraque, Zalak, Seth |
 | Project README | Edraque |
 
-## Local Development — Sprint 4
+## Local Setup
 
-The frontend and backend are TypeScript applications managed as npm
-workspaces. Run the following commands from the repository root.
+Red River Rentals uses a monorepo structure with npm workspaces.
+The frontend and backend are separate TypeScript applications that
+communicate through an Express REST API.
 
-### Install dependencies
+### Prerequisites
+
+Ensure the following are installed before running the application locally:
+
+- Node.js (v24 LTS recommended)
+- npm
+- Git
+- Docker Desktop
+
+Docker Desktop must be running to start the local PostgreSQL database.
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/emaglaque2-rrc/full-stack-project-group-4.git
+cd full-stack-project-group-4
+```
+
+### Install Dependencies
+
+From the repository root, run:
 
 ```bash
 npm ci
 ```
 
-Both applications use the root `package-lock.json`.
+This installs the dependencies for both applications using the shared
+root `package-lock.json`.
 
-### Run both applications
+| Application | Directory | Workspace |
+| --- | --- | --- |
+| Frontend | `apps/frontend` | `@rrr/frontend` |
+| Backend | `apps/backend` | `@rrr/backend` |
 
-```bash
-npm run dev
+### Environment Configuration
+
+Both applications require a local `.env` file. These files are ignored
+by Git and should never be committed to the repository.
+
+#### Frontend
+
+Create `apps/frontend/.env` with the following variables:
+
+```env
+VITE_API_BASE_URL=http://XXX
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_your_key
 ```
 
-- Frontend: http://localhost:5173
-- Backend users endpoint: http://localhost:3000/api/user
+| Variable | Description |
+| --- | --- |
+| VITE_API_BASE_URL | Base URL used to communicate with the Express API. |
+| VITE_CLERK_PUBLISHABLE_KEY | Initializes Clerk authentication on the frontend. |
 
-Press Ctrl+C to stop both applications.
+#### Backend
 
-### Run an application separately
+Create `apps/backend/.env` with the following variables:
 
-```bash
-npm run dev -w @rrr/frontend
-npm run dev -w @rrr/backend
+```env
+PORT=XXX
+FRONTEND_URL=http://XXX
+DATABASE_URL=postgresql://<username>:<password>@localhost:<port>/<database>
+CLERK_PUBLISHABLE_KEY=pk_test_your_key
+CLERK_SECRET_KEY=sk_test_your_key
 ```
 
-Run each command in its own terminal when starting both separately.
+| Variable | Description |
+| --- | --- |
+| PORT | Port used by the Express server. |
+| FRONTEND_URL | Allowed frontend origin for CORS and Clerk authentication. |
+| DATABASE_URL | PostgreSQL connection string matching the local Docker configuration. |
+| CLERK_PUBLISHABLE_KEY | Identifies the Clerk application used by the backend. |
+| CLERK_SECRET_KEY | Server-side key used by Clerk for backend authentication. |
 
-### Build the frontend
+#### Clerk Configuration
 
-```bash
-npm run build -w @rrr/frontend
-```
+The project uses a shared Clerk development instance with email
+authentication enabled.
 
-This checks the frontend TypeScript projects and generates the production
-files in `apps/frontend/dist/`.
+- Obtain the development API keys from the project maintainer.
+- Replace the placeholder values with the corresponding Clerk keys.
+- Use the same publishable key for both applications.
+- Keep the secret key exclusively in the backend `.env` file.
+- Restart both development servers after modifying environment variables.
 
-### Current data storage
+### Database Setup
 
-The applications currently use temporary data. Database integration and
-persistence will be completed in subsequent Sprint 4 requirements.
+Red River Rentals uses PostgreSQL 16 through Docker Compose. Each
+developer runs their own local database using the shared
+`docker-compose.yml` file.
 
-## Development Database — Sprint 4
+#### Start PostgreSQL
 
-Each developer runs a separate local PostgreSQL database using the
-shared root `docker-compose.yml`. Docker Desktop must be running.
-
-### Start PostgreSQL
-
-From the repository root:
+Ensure Docker Desktop is running. From the repository root, run:
 
 ```bash
 docker compose up -d
 docker compose ps
 ```
 
-### Verify the database
+#### Local Database Configuration
+
+The PostgreSQL configuration is defined in the root `docker-compose.yml`
+file. Ensure that the `DATABASE_URL` in `apps/backend/.env` matches
+the configured database credentials and port.
+
+#### Verify Database Connection
+
+Run the following command from the repository root:
 
 ```bash
 docker compose exec database psql -U user -d user_database -c "SELECT current_database(), current_user;"
 ```
 
-Expected result: database `user_database`, user `user`.
+A successful connection should return the current database name
+and PostgreSQL user.
 
-### Local connection details
+### Prisma Setup
 
-- Host: `localhost`
-- Port: `5433`
-- Database: `user_database`
-- Username: `user`
-- Password: `password`
+Prisma manages database access, schema migrations, and client generation.
 
-These credentials are for local development. Docker maps host port 5433 to PostgreSQL's internal port 5432.
-This avoids a conflict with a locally installed PostgreSQL server.
+From the repository root, navigate to the backend directory:
 
-### Stop PostgreSQL
+```bash
+cd apps/backend
+```
+
+#### Validate the Schema
+
+```bash
+npx prisma validate --config prisma7.config.ts
+```
+
+#### Apply Existing Migrations
+
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
+```
+
+This applies pending migrations from the `prisma/migrations` directory
+to the local PostgreSQL database.
+
+#### Generate Prisma Client
+
+```bash
+npx prisma generate --config prisma7.config.ts
+```
+
+The generated client is stored in `apps/backend/generated/prisma`
+and is ignored by Git. Regenerate the client after pulling changes
+to the Prisma schema.
+
+#### Seed the Database (Optional)
+
+To populate the local database with sample data, run:
+
+```bash
+npx prisma db seed --config prisma7.config.ts
+```
+
+> [!WARNING]
+> Seeding deletes and replaces existing equipment, users, rentals,
+> and rental items. Only run this command when initializing or
+> intentionally resetting local development data.
+
+#### Return to the Repository Root
+
+```bash
+cd ../..
+```
+
+### Running the Application
+
+Ensure Docker Desktop is running and the database setup is complete.
+
+#### Run Both Applications
+
+From the repository root, run:
+
+```bash
+npm run dev
+```
+
+This starts both development servers concurrently.
+
+| Application | URL |
+| --- | --- |
+| Frontend | http://localhost:xxxx |
+| Backend | http://localhost:xxxx |
+| Equipment API | http://localhost:xxx/api/equipment |
+
+#### Run Applications Separately
+
+To start either application independently, run the corresponding
+command from the repository root in separate terminals.
+
+Frontend:
+
+```bash
+npm run dev -w @rrr/frontend
+```
+
+Backend:
+
+```bash
+npm run dev -w @rrr/backend
+```
+
+#### Verify the Application
+
+- Open the frontend and confirm that the equipment inventory loads.
+- Access the equipment API and confirm that it returns a JSON response.
+- Register or sign in using Clerk and verify that the account menu appears.
+- Sign out and confirm that guest functionality remains available.
+
+#### Build the Frontend
+
+```bash
+npm run build -w @rrr/frontend
+```
+
+This checks the frontend TypeScript configuration and generates
+production files in `apps/frontend/dist/`.
+
+### Stopping the Application
+
+Press `Ctrl+C` to stop the development servers.
+
+To stop the PostgreSQL container, run:
 
 ```bash
 docker compose stop
 ```
 
-Database files are stored in the named `postgres_data` volume and
-remain when the container stops. Start it again with `docker compose up -d`.
+Database records are preserved in the Docker volume.
 
-Each developer's data is independent. The team will share Prisma models,
-migrations, and seed code through Git.
+### Subsequent Development Sessions
 
-## Prisma Setup — Sprint 4
-
-After installing dependencies with `npm ci`, start PostgreSQL from
-the repository root:
+Once the initial setup is complete, start Docker Desktop and run
+the following commands from the repository root:
 
 ```bash
 docker compose up -d
+npm run dev
 ```
 
-### Configure the Backend Environment
+After pulling changes that introduce new dependencies or database
+migrations, repeat the relevant installation and Prisma setup steps.
 
-Create `apps/backend/.env` locally with these variables:
-
-- `PORT`: the Express server port.
-- `FRONTEND_URL`: the frontend origin allowed by CORS.
-- `DATABASE_URL`: the PostgreSQL connection string for your local database.
-
-Use your local database configuration to supply the values. The shared
-Docker configuration exposes PostgreSQL on host port (secret :D)
-
-The `.env` file is ignored by Git and must remain uncommitted.
-
-### Validate the Schema and Generate Prisma Client
-
-From the repository root:
-
-```bash
-cd apps/backend
-npx prisma validate --config prisma7.config.ts
-npx prisma generate --config prisma7.config.ts
-cd ../..
-```
-
-The generated client is stored in `apps/backend/generated/prisma`
-and is ignored by Git. Generate it during initial setup and regenerate
-it after Prisma schema changes.
-
-Client generation creates application code; database migrations are
-handled separately.
-
-### Shared Prisma Client
-
-Backend database access uses the client exported from
-`apps/backend/src/db/prisma.ts`. Import this shared instance rather
-than creating a separate client for each resource.
-
-### Apply Development Migrations
-
-From `apps/backend`:
-
-```bash
-npx prisma migrate dev
-npx prisma generate
-```
-
-### Reset Development Equipment Data
-
-From `apps/backend`:
-
-```bash
-npx prisma db seed
-```
-
-This replaces the Equipment table's contents with the records in
-`prisma/data/equipment.json`. Run it when intentionally restoring
-development fixtures. Normal application startup does not run the seed.
-
-## CORS Configuration — Sprint 4
+## CORS Configuration
 
 The backend uses Express's `cors` middleware. The allowed frontend origin
 is read from `FRONTEND_URL` in the developer's local backend `.env` file.

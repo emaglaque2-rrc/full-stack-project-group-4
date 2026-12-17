@@ -32,9 +32,10 @@ export const equipmentService = {
         return equipment ? withAvailability(equipment) : null;
     },
 
-    // Pass equipment creation to the repository.
-    async add(input: NewEquipment): Promise<Equipment> {
-        const equipment = await equipmentRepository.add(input);
+    // Pass equipment details and the authenticated creator's ID
+    // to the repo.
+    async add(input: NewEquipment, createdById: number): Promise<Equipment> {
+        const equipment = await equipmentRepository.add(input, createdById);
 
         return {
             ...equipment,

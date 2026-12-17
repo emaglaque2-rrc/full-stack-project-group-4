@@ -5,11 +5,12 @@ import EquipmentInventory from './components/equipment-inventory/EquipmentInvent
 import UserPage from './components/user-page/user-page';
 import { useEquipment } from './hooks/useEquipment';
 import useUsers from './hooks/useUser';
+import RenderReviews from './components/reviews/reviews';
         
 function App() {
 // Uses the custom hook to mange uses and connect the UI to the service.
 //The hook loads user data and provides functions for creating, updating users and removing rentals.
-const { users, setUsers, loading, errorMessage, createUser, updateUser,removeRental} = useUsers();
+const { users, setUsers, loading, errorMessage, createUser, updateUser,createRental,removeRental} = useUsers();
 
 /**
  * Uses one equipment hook instance to share equipment across pages.
@@ -67,16 +68,19 @@ const {
                     <UserPage 
                       equipment={equipment} 
                       users={users} 
-                      setUsers={setUsers}
-                      onAddUser={createUser}
                       updateUser={updateUser}
                       removeRental={removeRental} 
+                      createRental={createRental}
                     />
                   )
                 }
             />
 
         </Route>
+        <Route
+    path="reviews"
+    element={<RenderReviews equipment={equipment} />}
+      />
       </Routes>
     </>
   )

@@ -48,12 +48,14 @@ export const equipmentRepository = {
     /**
      * Create equipment; send equipment input to the API and return the saved record.
      * PostgreSQL database generates the equipment ID.
+     * Sends the authenticated user's session token in the request header for authorization.
      */
-    async create(input: NewEquipment): Promise<Equipment> {
+    async create(input: NewEquipment, token: string): Promise<Equipment> {
         const response = await fetch(endpoint, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(input)
         });
@@ -81,10 +83,14 @@ export const equipmentRepository = {
      * Deletes an equipment recorded by ID.
      * Returns true if a record was removed, or false if none matched.
      * Return false for a missing record and throw for other failures.
+     * Sends the authenticated user's session token in the request header for authorization.
      */
-    async delete(id: number): Promise<boolean> {
+    async delete(id: number, token: string): Promise<boolean> {
         const response = await fetch(`${endpoint}/${id}`, {
-            method: "DELETE"
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         if (response.status === 404) {

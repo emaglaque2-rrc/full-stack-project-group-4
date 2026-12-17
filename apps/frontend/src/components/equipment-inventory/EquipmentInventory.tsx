@@ -4,6 +4,7 @@ import './EquipmentInventory.css';
 import type { EquipmentInventoryProps } from '../../types/equipmentInventoryProps';
 import { EquipmentSearch } from '../equipment-search/EquipmentSearch';
 import EquipmentForm from '../equipment-form/EquipmentForm';
+import { useIsAdmin } from '../../hooks/useIsAdmin';
 
 /**
  * Displays the equipment catalogue, search field, and creation/removal controls.
@@ -31,6 +32,7 @@ function EquipmentInventory({
     onRemoveEquipment,
 }: EquipmentInventoryProps) {
     const [searchValue, setSearchValue] = useState<string>('');
+    const isAdmin = useIsAdmin();
 
     const filteredEquipment = searchValue.trim()
         ? equipment.filter((item) => {
@@ -54,10 +56,11 @@ function EquipmentInventory({
                 <p role="status">Loading equipment...</p>
             ) : (
                 <>
-
-                    <EquipmentForm
-                        onAddEquipment={onAddEquipment}
-                    />
+                    {isAdmin && (
+                        <EquipmentForm
+                            onAddEquipment={onAddEquipment}
+                        />
+                    )}
 
                     <EquipmentSearch
                         searchValue={searchValue}
@@ -76,9 +79,9 @@ function EquipmentInventory({
                             <EquipmentItem 
                                 key={equipment.id}
                                 equipment={equipment}
-                                onRemove={() => {
+                                onRemove={isAdmin ? () => {
                                     void onRemoveEquipment(equipment.id);
-                                }}
+                                } : undefined}
                             />
                         ))}
                     </div>
