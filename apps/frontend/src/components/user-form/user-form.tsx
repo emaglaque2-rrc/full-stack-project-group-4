@@ -46,7 +46,12 @@ function UserForm({ users, setUsers, equipment, onAddUser }: UserFormProps) {
         }
 
         const newRental: Rental = {
-            equipmentId: Number(values.selectedEquipment),
+            items: [
+                    {
+                        equipmentId: Number(equipmentId),
+                        quantity: 1,
+                    },
+                ],
             dateRented: values.dateRented,
             dateReturned: "",
             status: "In Use",
