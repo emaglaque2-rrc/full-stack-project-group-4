@@ -10,7 +10,7 @@ import RenderReviews from './components/reviews/reviews';
 function App() {
 // Uses the custom hook to mange uses and connect the UI to the service.
 //The hook loads user data and provides functions for creating, updating users and removing rentals.
-const { users, setUsers, loading, errorMessage, createUser, updateUser,createRental,removeRental} = useUsers();
+const { users, loading, errorMessage, updateUser,createRental,removeRental} = useUsers();
 
 /**
  * Uses one equipment hook instance to share equipment across pages.
